@@ -1,0 +1,76 @@
+// Payment webhook. Provider-independent: it reads the raw body, hands it to the
+// active provider's verify() for signature checking, and only then records the
+// order, issues a login link, and emails the buyer. Idempotent by order id.
+//
+// Env: PAYMENT_PROVIDER, APP_SECRET, UPSTASH_*, RESEND_API_KEY, SITE_URL.
+import { getProvider, activeProviderName } from "../lib/providers/index.js";
+import { buildOrder, saveOrderIfNew } from "../lib/orders.js";
+import { signToken } from "../lib/token.js";
+import { sendPurchaseEmail } from "../lib/email.js";
+
+export const config = { api: { bodyParser: false } };
+
+const SITE_URL = () => process.env.SITE_URL || "https://www.linkpeople.agency";
+const LOGIN_LINK_TTL = 30 * 24 * 3600; // emailed link valid 30 days; re-request anytime
+
+async function readRaw(req) {
+  const chunks = [];
+  for await (const chunk of req) chunks.push(chunk);
+  return Buffer.concat(chunks).toString("utf8");
+}
+
+export default async function handler(req, res) {
+  if (req.method !== "POST") {
+    res.status(405).json({ ok: false, error: "method" });
+    return;
+  }
+
+  const rawBody = await readRaw(req);
+
+  // 1. Verify signature via the active provider.
+  let result;
+  try {
+    const provider = getProvider(activeProviderName());
+    result = await provider.verify(req, rawBody);
+  } catch (e) {
+    console.error("payment-webhook verify error:", e.message);
+    res.status(400).json({ ok: false, error: "verify" });
+    return;
+  }
+  if (!result || !result.ok || !result.order) {
+    res.status(400).json({ ok: false, error: "signature" });
+    return;
+  }
+
+  // 2. Record the order (idempotent by oid).
+  const order = buildOrder(result.order);
+  let isNew;
+  try {
+    isNew = await saveOrderIfNew(order);
+  } catch (e) {
+    console.error("payment-webhook store error:", e.message);
+    res.status(500).json({ ok: false, error: "store" });
+    return;
+  }
+
+  // 3. First time only: issue a login link and email the buyer.
+  if (isNew) {
+    try {
+      const token = signToken(
+        { email: order.email, oid: order.oid, typ: "login", access_exp: order.expires_at },
+        { expiresInSec: LOGIN_LINK_TTL }
+      );
+      const enterUrl = `${SITE_URL()}/api/enter?t=${encodeURIComponent(token)}`;
+      await sendPurchaseEmail(order, enterUrl);
+    } catch (e) {
+      // The order is already saved; buyer can self-serve the link via /access.
+      console.error("payment-webhook email error:", e.message);
+    }
+  }
+
+  // 4. Acknowledge in the provider's expected format.
+  const ack = result.ack || { status: 200, body: "OK" };
+  res.status(ack.status || 200);
+  if (ack.headers) for (const [k, v] of Object.entries(ack.headers)) res.setHeader(k, v);
+  res.end(ack.body != null ? ack.body : "OK");
+}

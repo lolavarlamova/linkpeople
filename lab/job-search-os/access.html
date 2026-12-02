@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Вхід | Знайди роботу з ШІ</title>
-<meta name="description" content="Введіть код доступу" />
+<meta name="description" content="Увійти в курс за посиланням із листа" />
 <meta name="robots" content="noindex, nofollow" />
 <meta name="theme-color" content="#0b0d0f" />
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
@@ -17,12 +17,9 @@
 <body class="theme-dark">
 <a class="skip-link" href="#main">Перейти до вмісту</a>
 
-<!-- PROTOTYPE MARKER — remove before production -->
-<div class="proto-bar"><div class="container"><span><b>Прототип курсу.</b> Демонстраційні дані. Доступ не захищений сервером — тільки для внутрішнього перегляду.</span></div></div>
-
 <div class="course-top">
   <div class="container">
-    <a class="brand" href="/lab/job-search-os/course" aria-label="Знайди роботу з ШІ"><svg class="brand-mark" viewBox="242 336 544 350" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M501 418 C453 389 394 392 364 409 C302 443 280 540 353 641"/><path d="M309 534 C305 503 319 481 338 481 C379 481 366 548 345 595 C325 640 303 669 278 670"/><path d="M258 670 H376 C431 670 475 663 506 632"/><path d="M432 599 C455 570 491 555 520 562 C573 572 566 625 593 661"/><path d="M763 552 C788 453 738 374 662 356 C606 343 557 358 540 398 C520 444 546 498 594 506 C645 516 660 466 701 472 C730 476 747 506 744 537 C740 586 686 600 653 560"/><path d="M627 662 C608 613 608 553 637 508 C643 498 652 489 662 483"/></g><circle cx="694.5" cy="423.2" r="7.1" fill="#A5D024"/></svg><span class="brand-word">Знайди роботу з ШІ</span></a>
+    <a class="brand" href="/lab/job-search-os" aria-label="Знайди роботу з ШІ"><svg class="brand-mark" viewBox="242 336 544 350" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M501 418 C453 389 394 392 364 409 C302 443 280 540 353 641"/><path d="M309 534 C305 503 319 481 338 481 C379 481 366 548 345 595 C325 640 303 669 278 670"/><path d="M258 670 H376 C431 670 475 663 506 632"/><path d="M432 599 C455 570 491 555 520 562 C573 572 566 625 593 661"/><path d="M763 552 C788 453 738 374 662 356 C606 343 557 358 540 398 C520 444 546 498 594 506 C645 516 660 466 701 472 C730 476 747 506 744 537 C740 586 686 600 653 560"/><path d="M627 662 C608 613 608 553 637 508 C643 498 652 489 662 483"/></g><circle cx="694.5" cy="423.2" r="7.1" fill="#A5D024"/></svg><span class="brand-word">Знайди роботу з ШІ</span></a>
     <div class="course-crumbs"><a href="/lab/job-search-os">Продукт</a><span class="sep">/</span><span>Вхід</span></div>
   </div>
 </div>
@@ -32,14 +29,20 @@
 
     <div class="gate-wrap" style="padding-block:clamp(30px,6vw,70px)">
       <span class="eyebrow">Доступ</span>
-      <h1 class="h-section" style="margin:14px 0 12px">Введіть код із листа.</h1>
-      <p class="muted" style="font-size:.92rem;margin-bottom:26px">Код надіслано на пошту одразу після оплати. Якщо листа немає — перевірте спам або напишіть нам.</p>
-      <label for="code" style="display:block;text-align:left;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--text-muted-dark);margin-bottom:8px">Код доступу</label>
-      <input class="gate-input" id="code" maxlength="14" placeholder="XXXX-XXXX" autocomplete="off" />
-      <p class="gate-err" id="err"></p>
-      <button class="btn btn-primary btn-lg" style="width:100%;justify-content:center;margin-top:6px" id="go">Відкрити доступ <span class="arrow" aria-hidden="true">→</span></button>
-      <div class="note-box" style="margin-top:26px;text-align:left">
-        <b style="color:var(--accent)">Прототип.</b> Це демонстрація екрана. Справжня перевірка коду буде виконуватись на сервері після підключення оплати. Для перегляду введіть <b style="color:var(--text-light)">DEMO-2026</b>.
+      <h1 class="h-section" style="margin:14px 0 12px">Вхід у курс</h1>
+      <p class="muted" style="font-size:.92rem;margin-bottom:22px">Доступ відкривається персональним посиланням із листа — пароль не потрібен. Якщо ви вже відкривали курс на цьому пристрої, просто перейдіть <a href="/lab/job-search-os/course" style="color:var(--accent)">до курсу</a>.</p>
+
+      <p class="muted" id="hint" style="font-size:.88rem;margin-bottom:18px;display:none"></p>
+
+      <form id="resend-form" novalidate>
+        <label for="email" style="display:block;text-align:left;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--text-muted-dark);margin-bottom:8px">Пошта, вказана при оплаті</label>
+        <input class="gate-input" id="email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" />
+        <p class="gate-err" id="err"></p>
+        <button class="btn btn-primary btn-lg" style="width:100%;justify-content:center;margin-top:6px" id="go" type="submit">Надіслати посилання для входу <span class="arrow" aria-hidden="true">→</span></button>
+      </form>
+
+      <div class="note-box" id="done" style="margin-top:26px;text-align:left;display:none">
+        <b style="color:var(--accent)">Перевірте пошту.</b> <span id="done-msg">Якщо на цю пошту є покупка, ми надіслали посилання для входу.</span> Якщо листа немає — перегляньте спам або напишіть на <a href="mailto:lola@linkpeople.agency" style="color:var(--text-light)">lola@linkpeople.agency</a>.
       </div>
     </div>
   </div>
@@ -48,23 +51,57 @@
 <footer class="site-footer theme-dark">
   <div class="container">
     <div class="footer-bottom" style="border-top:1px solid var(--border-dark);margin-top:0">
-      <span>© LinkPeople. Прототип продукту.</span>
-      <span><a class="link-quiet" href="/lab/job-search-os">Сторінка продукту</a> · <a class="link-quiet" href="mailto:hello@linkpeople.agency">Підтримка</a></span>
+      <span>© LinkPeople</span>
+      <span><a class="link-quiet" href="/lab/job-search-os">Сторінка продукту</a> · <a class="link-quiet" href="mailto:lola@linkpeople.agency">Підтримка</a></span>
     </div>
   </div>
 </footer>
 
 <script>
-  (function(){
-    var i=document.getElementById('code'),b=document.getElementById('go'),e=document.getElementById('err');
-    function go(){
-      var v=(i.value||'').trim().toUpperCase();
-      if(v==='DEMO-2026'){ e.textContent=''; location.href='/lab/job-search-os/course'; }
-      else { e.textContent='Код не підійшов. Перевірте лист або зверніться до підтримки.'; }
-    }
-    b.addEventListener('click',go);
-    i.addEventListener('keydown',function(ev){ if(ev.key==='Enter') go(); });
+  (function () {
+    var form = document.getElementById('resend-form');
+    var email = document.getElementById('email');
+    var err = document.getElementById('err');
+    var done = document.getElementById('done');
+    var doneMsg = document.getElementById('done-msg');
+    var hint = document.getElementById('hint');
+    var go = document.getElementById('go');
+
+    // Friendly note when redirected here by the gate.
+    try {
+      var e = new URLSearchParams(location.search).get('e');
+      if (e === 'needed') { hint.textContent = 'Щоб відкрити курс, увійдіть за посиланням із листа.'; hint.style.display = 'block'; }
+      else if (e === 'expired') { hint.textContent = 'Посилання застаріло. Введіть пошту — надішлемо нове.'; hint.style.display = 'block'; }
+      else if (e === 'ended') { hint.textContent = 'Строк доступу завершився. Напишіть нам, якщо це помилка.'; hint.style.display = 'block'; }
+    } catch (_) {}
+
+    var EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      err.textContent = '';
+      var v = (email.value || '').trim();
+      if (!EMAIL_RE.test(v)) { err.textContent = 'Введіть коректну пошту.'; return; }
+      go.disabled = true;
+      go.textContent = 'Надсилаємо…';
+      fetch('/api/resend-access', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: v })
+      }).then(function (r) { return r.json().catch(function () { return {}; }); })
+        .then(function (d) {
+          if (d && d.message) doneMsg.textContent = d.message;
+          form.style.display = 'none';
+          hint.style.display = 'none';
+          done.style.display = 'block';
+        })
+        .catch(function () {
+          go.disabled = false;
+          go.textContent = 'Надіслати посилання для входу →';
+          err.textContent = 'Не вдалося надіслати. Спробуйте ще раз або напишіть у підтримку.';
+        });
+    });
   })();
-  </script>
+</script>
 </body>
 </html>
