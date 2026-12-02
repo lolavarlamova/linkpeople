@@ -275,3 +275,15 @@ a.mod-row .arrow { color: var(--accent); }
 
 .lab-company { display: grid; gap: 24px 64px; align-items: end; }
 @media (min-width: 900px) { .lab-company { grid-template-columns: 1fr 1fr; } }
+
+/* ===== Course: copy blocks (instructions), video player, lesson rows ===== */
+.copy-block { margin: 20px 0; border: 1px solid var(--border-dark); border-radius: 12px; background: var(--surface-dark); overflow: hidden; }
+.copy-block.copy-primary { border-color: var(--accent); }
+.copy-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--border-dark); flex-wrap: wrap; }
+.copy-btn { white-space: nowrap; }
+.copy-btn.copied { border-color: var(--accent); color: var(--accent); }
+.copy-pre { margin: 0; padding: 16px; overflow-x: auto; max-height: 460px; overflow-y: auto; background: var(--background-dark); }
+.copy-pre code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .82rem; line-height: 1.55; color: var(--text-light); white-space: pre; display: block; }
+.md-list { margin: 0 0 16px 20px; display: grid; gap: 8px; line-height: 1.55; }
+.md-hr { border: none; border-top: 1px solid var(--border-dark); margin: 28px 0; }
+.stream-wrap { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #000; }
