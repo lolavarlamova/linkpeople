@@ -303,3 +303,13 @@ a.mod-row .arrow { color: var(--accent); }
 .lesson-card:hover .arrow { transform: translateX(3px); }
 .lesson-done { display: none; margin-left: auto; align-self: center; flex: none; color: var(--accent); font-size: .78rem; font-weight: 600; white-space: nowrap; }
 .lesson-card.is-done .lesson-done { display: inline; }
+
+/* course: compact download list (demo-case files) */
+.file-list { display: grid; gap: 8px; }
+.file-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; text-decoration: none; color: var(--text-light); border: 1px solid var(--border-dark); border-radius: 10px; background: var(--surface-dark); padding: 12px 16px; line-height: 1.4; transition: border-color .15s ease, transform .15s ease; }
+.file-row:hover { border-color: var(--accent); transform: translateY(-1px); }
+.file-row > span:first-child { font-size: .95rem; }
+.file-row .link-arrow { font-size: .82rem; color: var(--text-muted-light); flex: none; }
+.file-row:hover .link-arrow { color: var(--accent); }
+.file-row .arrow { transition: transform .15s ease; display: inline-block; }
+.file-row:hover .arrow { transform: translateX(3px); }
