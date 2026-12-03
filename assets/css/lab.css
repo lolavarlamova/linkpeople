@@ -313,3 +313,11 @@ a.mod-row .arrow { color: var(--accent); }
 .file-row:hover .link-arrow { color: var(--accent); }
 .file-row .arrow { transition: transform .15s ease; display: inline-block; }
 .file-row:hover .arrow { transform: translateX(3px); }
+
+/* course home: «З чого почати» + робочий зошит start block */
+.start-card { display: grid; grid-template-columns: 1fr; gap: 22px; }
+.start-aside { border-top: 1px solid var(--border-dark); padding-top: 20px; }
+@media (min-width: 680px) {
+  .start-card { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+  .start-aside { border-top: none; border-left: 1px solid var(--border-dark); padding-top: 0; padding-left: 28px; }
+}
