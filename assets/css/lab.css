@@ -321,3 +321,10 @@ a.mod-row .arrow { color: var(--accent); }
   .start-card { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 28px; align-items: start; }
   .start-aside { border-top: none; border-left: 1px solid var(--border-dark); padding-top: 0; padding-left: 28px; }
 }
+
+/* course: «питання до компанії» table inside the lesson-6 запити block */
+.zapyt-table { width: 100%; max-width: 760px; border-collapse: collapse; margin: 6px 0 4px; }
+.zapyt-table th, .zapyt-table td { text-align: left; vertical-align: top; padding: 12px 14px; border: 1px solid var(--border-dark); line-height: 1.5; }
+.zapyt-table th { width: 160px; white-space: nowrap; color: var(--accent); font-weight: 600; font-size: .92rem; background: var(--surface-dark); }
+.zapyt-table td { font-size: .95rem; }
+@media (max-width: 560px) { .zapyt-table th { width: auto; white-space: normal; } }
