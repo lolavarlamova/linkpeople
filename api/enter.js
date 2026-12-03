@@ -1,9 +1,10 @@
 // Magic-link entry point. Verifies the emailed login token and, if valid, sets a
 // long-lived httpOnly access cookie, then redirects into the course.
 //
-// The emailed login link is short-lived (30 days). Once used, the browser cookie
-// lasts until the order's access window ends (12 months) — that same exp is what
-// auto-expires access with no extra mechanism.
+// The purchase email's login link stays valid for the whole access window
+// (12 months) and is reusable; a re-requested link from /access is shorter-lived.
+// Either way the browser cookie it mints lasts until the order's access window ends
+// (12 months) — that same exp is what auto-expires access with no extra mechanism.
 import { verifyToken, signToken } from "../lib/token.js";
 
 const COURSE = "/lab/job-search-os/course";

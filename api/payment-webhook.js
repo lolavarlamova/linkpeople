@@ -11,7 +11,10 @@ import { sendPurchaseEmail } from "../lib/email.js";
 export const config = { api: { bodyParser: false } };
 
 const SITE_URL = () => process.env.SITE_URL || "https://www.linkpeople.agency";
-const LOGIN_LINK_TTL = 30 * 24 * 3600; // emailed link valid 30 days; re-request anytime
+// The purchase email tells the buyer they can keep the letter and reuse its link,
+// so the link stays valid for the whole access window (12 months), not 30 days.
+// It is reusable (never consumed) and can always be re-requested via /access.
+const MIN_LINK_TTL = 60;
 
 async function readRaw(req) {
   const chunks = [];
@@ -56,9 +59,10 @@ export default async function handler(req, res) {
   // 3. First time only: issue a login link and email the buyer.
   if (isNew) {
     try {
+      const nowSec = Math.floor(Date.now() / 1000);
       const token = signToken(
         { email: order.email, oid: order.oid, typ: "login", access_exp: order.expires_at },
-        { expiresInSec: LOGIN_LINK_TTL }
+        { expiresInSec: Math.max(MIN_LINK_TTL, order.expires_at - nowSec) }
       );
       const enterUrl = `${SITE_URL()}/api/enter?t=${encodeURIComponent(token)}`;
       await sendPurchaseEmail(order, enterUrl);
