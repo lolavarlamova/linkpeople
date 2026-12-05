@@ -17,8 +17,15 @@
 
   /* --- Meta Pixel: вантажиться лише за згодою --- */
   var loaded = false;
+  var pending = [];               // events queued before consent is decided
+  function fire(ev, params) {
+    if (window.fbq) { params ? window.fbq('track', ev, params) : window.fbq('track', ev); }
+  }
+  function flushPending() {
+    while (pending.length) { var q = pending.shift(); fire(q.e, q.p); }
+  }
   function loadPixel() {
-    if (loaded || window.fbq) return;
+    if (loaded || window.fbq) { flushPending(); return; }
     loaded = true;
     /* eslint-disable */
     !function (f, b, e, v, n, t, s) {
@@ -33,7 +40,21 @@
     /* eslint-enable */
     window.fbq('init', PIXEL_ID);
     window.fbq('track', 'PageView');
+    flushPending();
   }
+
+  /* --- Публічний трекер подій. Події йдуть ТІЛЬКИ після згоди.
+     Приклади:
+       lpTrack('ViewContent')                         // відкрито блок курсу на /lab
+       lpTrack('InitiateCheckout')                    // натиснуто кнопку оплати
+       lpTrack('Purchase', {value:575, currency:'UAH'}) // сторінка подяки
+     Без згоди — подія чекає в черзі; якщо відмовлено — не надсилається. */
+  window.lpTrack = function (ev, params) {
+    var v = get();
+    if (v === 'granted') { loadPixel(); fire(ev, params); }
+    else if (v === 'denied') { /* без згоди не трекаємо */ }
+    else { pending.push({ e: ev, p: params }); } // спливе після «Прийняти»
+  };
 
   /* --- Стилі банера --- */
   function injectCSS() {
