@@ -285,6 +285,10 @@ a.mod-row .arrow { color: var(--accent); }
 .copy-pre { margin: 0; padding: 16px; overflow-x: auto; max-height: 460px; overflow-y: auto; background: var(--background-dark); }
 .copy-pre code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .82rem; line-height: 1.55; color: var(--text-light); white-space: pre; display: block; }
 .md-list { margin: 0 0 16px 20px; display: grid; gap: 8px; line-height: 1.55; }
+/* numbered lists: render the number in Manrope (avoid the ::marker web-font fallback in some browsers) */
+ol.md-list { list-style: none; counter-reset: mdl; }
+ol.md-list > li { position: relative; counter-increment: mdl; }
+ol.md-list > li::before { content: counter(mdl) "."; position: absolute; left: -20px; top: 0; font-family: var(--font-sans); font-weight: 700; color: var(--accent); }
 .md-hr { border: none; border-top: 1px solid var(--border-dark); margin: 28px 0; }
 .stream-wrap { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #000; }
 
@@ -394,8 +398,9 @@ main .file-actions .btn { white-space: nowrap; }
 .lesson-route { margin: 0 0 24px; padding: 13px 16px; border: 1px solid var(--border-dark); border-left: 3px solid var(--accent); border-radius: 12px; background: var(--surface-dark); }
 .lesson-route-pos { display: block; font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); font-weight: 700; margin-bottom: 5px; }
 .lesson-route p { margin: 0; line-height: 1.55; font-size: .96rem; color: var(--text-light); }
-.step-ol { margin: 12px 0 0; padding-left: 22px; line-height: 1.65; }
-.step-ol li { margin-bottom: 7px; }
+.step-ol { margin: 12px 0 0; padding-left: 0; list-style: none; counter-reset: stepol; line-height: 1.65; }
+.step-ol li { position: relative; margin-bottom: 7px; padding-left: 26px; counter-increment: stepol; }
+.step-ol li::before { content: counter(stepol) "."; position: absolute; left: 0; top: 0; font-family: var(--font-sans); font-weight: 700; color: var(--accent); }
 
 /* clearer two-way lesson navigation (prev / next buttons + all-lessons link) */
 .lesson-nav2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 48px; }
