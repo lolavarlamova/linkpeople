@@ -382,6 +382,8 @@ main .file-actions .btn { white-space: nowrap; }
 .doc-h { font-size: 1.04rem; font-weight: 600; color: var(--accent); margin: 24px 0 8px; }
 .doc-hr { border: none; border-top: 1px solid var(--border-dark); margin: 22px 0; }
 .doc-code { background: #0e1113; border: 1px solid var(--border-dark); border-radius: 10px; padding: 14px 16px; overflow: auto; font-size: .86rem; line-height: 1.5; margin: 14px 0; }
+.doc-link { color: var(--accent); text-decoration: none; border-bottom: 1px solid rgba(165,208,36,.4); transition: border-color .15s ease; overflow-wrap: anywhere; }
+.doc-link:hover { border-bottom-color: var(--accent); }
 
 /* demo-case rows: stack name above actions on phones so nothing clips */
 @media (max-width: 560px) {
