@@ -29,20 +29,20 @@
 
     <div class="gate-wrap" style="padding-block:clamp(30px,6vw,70px)">
       <span class="eyebrow">Оплату отримано</span>
-      <h1 class="h-section" style="margin:14px 0 12px">Дякуємо! Ви відкрили курс</h1>
-      <p style="line-height:1.7;font-size:1.05rem;margin-bottom:10px">Лист із персональним посиланням на курс уже вирушив на пошту, яку ви вказали при оплаті. Відкрийте його й перейдіть за посиланням — <strong>пароль не потрібен</strong>, доступ відкриється одразу.</p>
+      <h1 class="h-section" style="margin:14px 0 12px">Дякуємо за покупку!</h1>
+      <p style="line-height:1.7;font-size:1.05rem;margin-bottom:10px">Ми надіслали на електронну адресу, вказану під час оплати, персональне посилання для входу. Відкрийте лист і перейдіть за посиланням — <strong>пароль не потрібен</strong>.</p>
       <p class="muted" style="font-size:.92rem;margin-bottom:26px">Посилання особисте — не пересилайте його іншим. Доступ діє 12 місяців.</p>
 
       <div class="note-box" id="resend-box" style="text-align:left">
         <p style="margin:0 0 14px;line-height:1.6"><b style="color:var(--accent)">Немає листа за 5 хвилин?</b> Перевірте теку «Спам» або «Промоакції». Якщо його там немає — надішлемо ще раз:</p>
         <form id="resend-form" novalidate>
-          <label for="email" style="display:block;text-align:left;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--text-muted-dark);margin-bottom:8px">Пошта, вказана при оплаті</label>
+          <label for="email" style="display:block;text-align:left;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--text-muted-dark);margin-bottom:8px">Електронна пошта, вказана під час оплати</label>
           <input class="gate-input" id="email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" />
           <p class="gate-err" id="err"></p>
           <button class="btn btn-primary btn-lg" style="width:100%;justify-content:center;margin-top:6px" id="go" type="submit">Надіслати лист ще раз <span class="arrow" aria-hidden="true">→</span></button>
         </form>
         <div id="done" style="margin-top:18px;display:none">
-          <b style="color:var(--accent)">Готово.</b> <span id="done-msg">Якщо на цю пошту є покупка, ми надіслали посилання ще раз.</span> Не прийшло — напишіть на <a href="mailto:lola@linkpeople.agency" style="color:var(--text-light)">lola@linkpeople.agency</a>.
+          <b style="color:var(--accent)">Готово.</b> <span id="done-msg">Якщо покупку оформлено на цю електронну адресу, ми надіслали лист ще раз.</span> Не прийшло — напишіть на <a href="mailto:lola@linkpeople.agency" style="color:var(--text-light)">lola@linkpeople.agency</a>.
         </div>
       </div>
 

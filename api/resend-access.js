@@ -20,7 +20,7 @@ export default async function handler(req, res) {
   const generic = () =>
     res.status(200).json({
       ok: true,
-      message: "Якщо на цю пошту є покупка, ми надіслали посилання для входу.",
+      message: "Якщо покупку оформлено на цю електронну адресу, ви отримаєте лист із посиланням для входу.",
     });
 
   const email = String((req.body && req.body.email) || "").toLowerCase().trim();
