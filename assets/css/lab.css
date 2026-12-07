@@ -395,3 +395,20 @@ main .file-actions .btn { white-space: nowrap; }
 .lesson-route p { margin: 0; line-height: 1.55; font-size: .96rem; color: var(--text-light); }
 .step-ol { margin: 12px 0 0; padding-left: 22px; line-height: 1.65; }
 .step-ol li { margin-bottom: 7px; }
+
+/* clearer two-way lesson navigation (prev / next buttons + all-lessons link) */
+.lesson-nav2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 48px; }
+.lesson-nav-btn { display: flex; flex-direction: column; gap: 6px; padding: 16px 18px; border: 1px solid var(--border-dark); border-radius: 14px; background: var(--surface-dark); text-decoration: none; transition: border-color .15s ease, transform .15s ease; }
+.lesson-nav-btn:hover { border-color: var(--accent); transform: translateY(-1px); }
+.lesson-nav-btn.is-empty { opacity: .5; pointer-events: none; background: transparent; }
+.lesson-nav-btn.next { text-align: right; }
+.lnb-dir { font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+.lesson-nav-btn.is-empty .lnb-dir { color: var(--text-muted-dark); }
+.lnb-title { font-size: .98rem; line-height: 1.4; color: var(--text-light); font-weight: 600; }
+.lesson-nav-home { grid-column: 1 / -1; text-align: center; padding: 12px; font-size: .9rem; font-weight: 600; color: var(--text-muted-dark); text-decoration: none; border: 1px solid var(--border-dark); border-radius: 12px; transition: color .15s ease, border-color .15s ease; }
+.lesson-nav-home:hover { color: var(--accent); border-color: var(--accent); }
+@media (max-width: 560px) {
+  .lesson-nav2 { grid-template-columns: 1fr; }
+  .lesson-nav-btn.next { text-align: left; }
+  .lesson-nav-btn.is-empty { display: none; }
+}
