@@ -388,3 +388,10 @@ main .file-actions .btn { white-space: nowrap; }
   .file-row-2 { flex-direction: column; align-items: flex-start; gap: 9px; }
   .file-row-2 .file-row-acts { margin-left: 0; font-size: .9rem; }
 }
+
+/* lesson route banner + step lists (P1 — маршрут) */
+.lesson-route { margin: 0 0 24px; padding: 13px 16px; border: 1px solid var(--border-dark); border-left: 3px solid var(--accent); border-radius: 12px; background: var(--surface-dark); }
+.lesson-route-pos { display: block; font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); font-weight: 700; margin-bottom: 5px; }
+.lesson-route p { margin: 0; line-height: 1.55; font-size: .96rem; color: var(--text-light); }
+.step-ol { margin: 12px 0 0; padding-left: 22px; line-height: 1.65; }
+.step-ol li { margin-bottom: 7px; }
