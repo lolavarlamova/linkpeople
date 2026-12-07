@@ -343,13 +343,13 @@ a.mod-row .arrow { color: var(--accent); }
 .file-card .eyebrow { margin-bottom: 10px; }
 .file-card-title { margin: 0; font-size: 1.05rem; font-weight: 600; line-height: 1.32; letter-spacing: -0.01em; }
 .file-card-desc { margin: 8px 0 0; font-size: .9rem; line-height: 1.55; color: var(--text-muted-dark); }
-.file-card-type { margin-top: 12px; font-size: .7rem; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--text-muted-dark); }
+.file-card-type { margin-top: auto; padding-top: 12px; font-size: .7rem; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--text-muted-dark); }
 .file-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; padding-top: 2px; }
 main .file-actions .btn { white-space: nowrap; }
 
 /* lesson cards — cover carries the name; caption below = the result of the lesson */
 .lesson-meta { padding: 13px 15px 15px; display: flex; flex-direction: column; gap: 9px; align-items: stretch; flex: 1; }
-.lesson-metline { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 3px 10px; }
+.lesson-metline { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
 .lesson-num { color: var(--accent); font-weight: 700; font-size: .72rem; letter-spacing: .07em; text-transform: uppercase; white-space: nowrap; }
 .lesson-sub { margin: 0; font-size: .95rem; line-height: 1.4; font-weight: 500; color: var(--text-light); }
 .lesson-cta { margin-top: auto; align-self: flex-start; font-size: .8rem; font-weight: 600; color: var(--text-light); display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border-dark); border-radius: 8px; padding: 7px 13px; transition: background .15s ease, border-color .15s ease, color .15s ease; }
