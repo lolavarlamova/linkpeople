@@ -398,7 +398,8 @@ main .file-actions .btn { white-space: nowrap; }
 .lesson-route { margin: 0 0 24px; padding: 13px 16px; border: 1px solid var(--border-dark); border-left: 3px solid var(--accent); border-radius: 12px; background: var(--surface-dark); }
 .lesson-route-pos { display: block; font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); font-weight: 700; margin-bottom: 5px; }
 .lesson-route p { margin: 0; line-height: 1.55; font-size: .96rem; color: var(--text-light); }
-.step-ol { margin: 12px 0 0; padding-left: 0; list-style: none; counter-reset: stepol; line-height: 1.65; }
+.step-ol { margin: 12px 0 0; padding-left: 0; list-style: none; counter-reset: stepol; font-family: var(--font-sans); font-size: 1.05rem; line-height: 1.6; color: var(--text-muted-dark); }
+.theme-light .step-ol { color: var(--text-muted-light); }
 .step-ol li { position: relative; margin-bottom: 7px; padding-left: 26px; counter-increment: stepol; }
 .step-ol li::before { content: counter(stepol) "."; position: absolute; left: 0; top: 0; font-family: var(--font-sans); font-weight: 700; color: var(--accent); }
 
