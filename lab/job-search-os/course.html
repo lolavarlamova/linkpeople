@@ -30,6 +30,15 @@
     <h1 class="h-section" style="margin:14px 0 10px">Почнімо ваш пошук роботи</h1>
     <p class="lead" style="max-width:62ch">Шість уроків по порядку. Інструменти для ChatGPT або Claude — коли дійдете до розбору вакансії. Матеріали до кожного уроку — поруч із ним.</p>
 
+    <div class="phone-open">
+      <button type="button" class="btn btn-secondary btn-sm" id="phoneBtn" aria-expanded="false" aria-controls="phonePanel">Відкрити на телефоні <span class="arrow" aria-hidden="true">→</span></button>
+      <div id="phonePanel" class="phone-panel" hidden>
+        <p class="muted" id="phoneHint" style="margin:0 0 14px;font-size:.92rem;max-width:46ch">Наведіть камеру телефона на код — курс відкриється і там, і телефон запамʼятає вас. Більше заходити в пошту не доведеться.</p>
+        <div class="qr-box" id="phoneQr" aria-live="polite"></div>
+        <p class="muted" style="margin:14px 0 0;font-size:.82rem">Код не зчитується? <a id="phoneLink" href="#" target="_blank" rel="noopener noreferrer">Відкрити посилання</a></p>
+      </div>
+    </div>
+
     <div style="margin-top:34px">
       <span class="eyebrow">Почніть звідси</span>
       <p class="muted" style="max-width:66ch;margin:10px 0 18px">Відкрийте карту курсу, тримайте поряд зошит, а якщо ще не користувалися ШІ — почніть з короткої інструкції. Кожен файл можна переглянути у вкладці або завантажити.</p>
@@ -37,6 +46,14 @@
         <div class="file-card"><span class="eyebrow">Карта курсу</span><h3 class="file-card-title">«З чого почати»</h3><p class="file-card-desc">Дві сторінки: про що кожен урок, які інструкції знадобляться і які файли завантажити. Почніть із цієї карти.</p><span class="file-card-type">PDF</span><div class="file-actions"><a class="btn btn-sm btn-secondary" href="/lab/job-search-os/files/Z_choho_pochaty.pdf" target="_blank" rel="noopener noreferrer">Переглянути</a><a class="btn btn-sm btn-primary" href="/lab/job-search-os/files/Z_choho_pochaty.pdf" download>Завантажити</a></div></div>
         <div class="file-card"><span class="eyebrow">Основи ШІ</span><h3 class="file-card-title">Як почати з ChatGPT і Claude</h3><p class="file-card-desc">Для тих, хто ще не користувався ШІ: як відкрити чат, писати запити й отримувати відповіді.</p><span class="file-card-type">PDF</span><div class="file-actions"><a class="btn btn-sm btn-secondary" href="/lab/job-search-os/files/Yak_pochaty_z_ChatGPT_Claude.pdf" target="_blank" rel="noopener noreferrer">Переглянути</a><a class="btn btn-sm btn-primary" href="/lab/job-search-os/files/Yak_pochaty_z_ChatGPT_Claude.pdf" download>Завантажити</a></div></div>
         <div class="file-card"><span class="eyebrow">Робочий зошит</span><h3 class="file-card-title">Робочий зошит курсу</h3><p class="file-card-desc">Один зошит на весь курс — завдання й місце для нотаток до кожного уроку.</p><span class="file-card-type">PDF</span><div class="file-actions"><a class="btn btn-sm btn-secondary" href="/lab/job-search-os/files/Robochyi_zoshyt.pdf" target="_blank" rel="noopener noreferrer">Переглянути</a><a class="btn btn-sm btn-primary" href="/lab/job-search-os/files/Robochyi_zoshyt.pdf" download>Завантажити</a></div></div>
+      </div>
+    </div>
+
+    <div class="tg-slot" data-tg-slot hidden style="margin-top:34px">
+      <div class="card" style="border-left:3px solid var(--accent);max-width:760px">
+        <span class="eyebrow">Telegram-канал</span>
+        <p style="margin:10px 0 14px;line-height:1.6">Закритий канал для покупців: швидкий доступ до курсу, навігація до матеріалів та анонси оновлень.</p>
+        <a class="btn btn-primary btn-sm" data-tg-link href="#" target="_blank" rel="noopener noreferrer">Приєднатися до каналу <span class="arrow" aria-hidden="true">→</span></a>
       </div>
     </div>
 
@@ -63,6 +80,45 @@
   </div>
 </footer>
 <script src="/assets/js/lab.js" defer></script>
+<script src="/assets/js/tg.js" defer></script>
+<script>
+/* «Відкрити на телефоні»: бере свіже персональне посилання для вже залогіненого
+   користувача (кука підтверджена) і показує QR, намальований на сервері. */
+(function () {
+  var btn = document.getElementById('phoneBtn');
+  var panel = document.getElementById('phonePanel');
+  var qr = document.getElementById('phoneQr');
+  var link = document.getElementById('phoneLink');
+  var hint = document.getElementById('phoneHint');
+  if (!btn || !panel) return;
+  var loaded = false, loading = false;
+  btn.addEventListener('click', function () {
+    var open = panel.hidden;
+    panel.hidden = !open;
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open && !loaded && !loading) load();
+  });
+  function fail() {
+    qr.innerHTML = '';
+    hint.textContent = 'Не вдалося згенерувати код. Оновіть сторінку і спробуйте ще раз.';
+  }
+  function load() {
+    loading = true;
+    qr.innerHTML = '<p class="muted" style="font-size:.9rem;margin:0">Готуємо код…</p>';
+    fetch('/api/phone-link', { headers: { 'Accept': 'application/json' } })
+      .then(function (r) { return r.json().catch(function () { return {}; }); })
+      .then(function (d) {
+        if (d && d.ok && d.svg) {
+          qr.innerHTML = d.svg;
+          if (link && d.url) link.setAttribute('href', d.url);
+          loaded = true;
+        } else { fail(); }
+      })
+      .catch(fail)
+      .then(function () { loading = false; });
+  }
+})();
+</script>
 <script>
 (function(){
   var TOTAL=6, done={}, count=0;

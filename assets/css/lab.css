@@ -258,6 +258,11 @@ a.mod-row .arrow { color: var(--accent); }
 .prod-card .prod-price { color: inherit; }
 .prod-soon { margin-top: 10px; font-size: .92rem; font-weight: 600; color: var(--accent-ink); }
 .prod-hero { box-shadow: 0 30px 60px -34px rgba(38, 64, 47, .5) !important; }
+/* clickable product card on /lab */
+.prod-card-link { display: block; text-decoration: none; color: inherit; transition: transform .18s ease, box-shadow .18s ease; }
+.prod-card-link:hover { transform: translateY(-2px); }
+.prod-card-cta { display: inline-flex; align-items: center; gap: 6px; margin-top: 18px; font-weight: 600; color: var(--accent-ink); }
+.prod-card-link:hover .prod-card-cta { gap: 10px; }
 
 /* personal services: sheets of paper on green — present, but quieter than the course */
 .paper-card.card {
@@ -402,6 +407,24 @@ main .file-actions .btn { white-space: nowrap; }
 .theme-light .step-ol { color: var(--text-muted-light); }
 .step-ol li { position: relative; margin-bottom: 7px; padding-left: 26px; counter-increment: stepol; }
 .step-ol li::before { content: counter(stepol) "."; position: absolute; left: 0; top: 0; font-family: var(--font-sans); font-weight: 700; color: var(--accent); }
+
+/* workbook hint under each lesson — subtle, not a task */
+.workbook-hint { margin: 34px 0 0; font-size: .9rem; line-height: 1.6; color: var(--text-muted-dark); }
+.workbook-hint a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+
+/* consent checkbox before the buy button */
+.consent-check { display: flex; align-items: flex-start; gap: 10px; margin-top: 22px; font-size: .86rem; line-height: 1.5; color: var(--text-muted-dark); cursor: pointer; text-align: left; }
+.consent-check input { flex: 0 0 auto; width: 17px; height: 17px; margin-top: 2px; accent-color: var(--accent); cursor: pointer; }
+.consent-check a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+.theme-light .consent-check { color: var(--text-muted-light); }
+
+/* "open on phone" panel + QR (course home and thank-you page) */
+.phone-open { margin-top: 18px; }
+.phone-panel { margin-top: 16px; padding: 18px; border: 1px solid var(--border-dark); border-radius: 13px; background: var(--surface-dark); max-width: 520px; }
+.theme-light .phone-panel { border-color: var(--border-light); background: var(--surface-light); }
+.qr-box { width: 200px; max-width: 70vw; background: #fff; padding: 10px; border-radius: 10px; }
+.qr-box svg { display: block; width: 100%; height: auto; }
+.qr-block .qr-box { margin-top: 2px; }
 
 /* clearer two-way lesson navigation (prev / next buttons + all-lessons link) */
 .lesson-nav2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 48px; }

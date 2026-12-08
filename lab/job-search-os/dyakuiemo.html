@@ -33,6 +33,13 @@
       <p style="line-height:1.7;font-size:1.05rem;margin-bottom:10px">Ми надіслали на електронну адресу, вказану під час оплати, персональне посилання для входу. Відкрийте лист і перейдіть за посиланням — <strong>пароль не потрібен</strong>.</p>
       <p class="muted" style="font-size:.92rem;margin-bottom:26px">Посилання особисте — не пересилайте його іншим. Доступ діє 12 місяців.</p>
 
+      <div id="qr-block" class="qr-block" hidden style="text-align:left;margin-bottom:26px"><div id="qr-state"></div></div>
+
+      <div class="tg-slot" data-tg-slot hidden style="text-align:left;margin-bottom:26px">
+        <p style="margin:0 0 12px;line-height:1.6"><b style="color:var(--accent)">Telegram-канал для покупців.</b> Швидкий доступ до курсу, навігація до матеріалів та анонси оновлень.</p>
+        <a class="btn btn-primary btn-sm" data-tg-link href="#" target="_blank" rel="noopener noreferrer">Приєднатися до каналу <span class="arrow" aria-hidden="true">→</span></a>
+      </div>
+
       <div class="note-box" id="resend-box" style="text-align:left">
         <p style="margin:0 0 14px;line-height:1.6"><b style="color:var(--accent)">Немає листа за 5 хвилин?</b> Перевірте теку «Спам» або «Промоакції». Якщо його там немає — надішлемо ще раз:</p>
         <form id="resend-form" novalidate>
@@ -98,6 +105,61 @@
 <!-- Meta Pixel: подія Purchase надсилається лише після згоди (через lpTrack у consent.js).
      Коли налаштуємо returnUrl у WayForPay, додати до нього ?order=<orderReference>,
      щоб покупка рахувалася один раз і не дублювалася при оновленні сторінки. -->
+<script src="/assets/js/tg.js" defer></script>
+<script>
+/* QR для входу з телефона. Показуємо лише для підтверджено оплаченого замовлення
+   у вікні 30 хв після оплати (сервер вирішує). Покупець може повернутися з оплати
+   раніше за вебхук — тоді статус "pending", коротко перевіряємо ще кілька разів. */
+(function () {
+  var block = document.getElementById('qr-block');
+  var state = document.getElementById('qr-state');
+  if (!block || !state) return;
+  var oid = '';
+  try { oid = new URLSearchParams(location.search).get('order') || ''; } catch (e) {}
+  if (!oid) return; // немає ідентифікатора замовлення — QR не показуємо
+
+  block.hidden = false;
+  state.innerHTML = checking();
+  var tries = 0, MAX = 12; // ~30 c при кроці 2.5 c
+
+  poll();
+  function poll() {
+    fetch('/api/order-qr?order=' + encodeURIComponent(oid), { headers: { 'Accept': 'application/json' } })
+      .then(function (r) { return r.json().catch(function () { return {}; }); })
+      .then(function (d) {
+        var s = (d && d.status) || 'pending';
+        if (s === 'ready' && d.svg) { state.innerHTML = ready(d.svg, d.url); return; }
+        if (s === 'mailed') { state.innerHTML = mailed(); return; }
+        again();
+      })
+      .catch(again);
+  }
+  function again() {
+    tries++;
+    if (tries >= MAX) { state.innerHTML = processing(); return; }
+    setTimeout(poll, 2500);
+  }
+
+  function checking() {
+    return '<p class="muted" style="margin:0;font-size:.95rem">Перевіряємо оплату…</p>';
+  }
+  function ready(svg, url) {
+    var link = url ? '<p class="muted" style="margin:12px 0 0;font-size:.82rem">Код не зчитується? <a href="' + url + '" target="_blank" rel="noopener noreferrer" style="color:var(--text-light)">Відкрити посилання</a></p>' : '';
+    return ''
+      + '<p style="margin:0 0 6px;font-size:1.05rem;line-height:1.5"><b style="color:var(--accent)">Відкрийте курс на телефоні.</b></p>'
+      + '<p class="muted" style="margin:0 0 16px;font-size:.92rem;max-width:46ch">Наведіть камеру телефона на код — курс відкриється і там. Більше в пошту заходити не доведеться.</p>'
+      + '<div class="qr-box">' + svg + '</div>'
+      + link
+      + '<p class="muted" style="margin:16px 0 0;font-size:.82rem;max-width:52ch;line-height:1.6">Щоб відкрити курс одним дотиком надалі — додайте його на головний екран телефона. На iPhone: «Поділитися» → «На початковий екран». На Android: меню браузера → «Додати на головний екран».</p>';
+  }
+  function mailed() {
+    return '<p class="muted" style="margin:0;font-size:.95rem;line-height:1.6">Посилання для входу ми надіслали на вашу пошту. Відкрийте лист і перейдіть за посиланням — або скористайтеся формою нижче.</p>';
+  }
+  function processing() {
+    return '<p class="muted" style="margin:0;font-size:.95rem;line-height:1.6">Оплата ще обробляється — лист із доступом прийде за кілька хвилин. Якщо його не буде, скористайтеся формою нижче або сторінкою <a href="/lab/job-search-os/access" style="color:var(--text-light)">входу</a>.</p>';
+  }
+})();
+</script>
 <script src="/assets/js/consent.js" defer></script>
 <script>
   document.addEventListener('DOMContentLoaded', function () {

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Знайди роботу з ШІ — курс LinkPeople Lab</title>
 <meta name="description" content="Практична система пошуку роботи з ChatGPT або Claude, створена рекрутером. Знайдіть відповідні вакансії, адаптуйте резюме, напишіть рекрутеру та підготуйтеся до співбесіди — без вигаданого досвіду." />
-<meta name="robots" content="noindex, nofollow" />
+<meta name="robots" content="index, follow" />
 <link rel="canonical" href="https://www.linkpeople.agency/lab/job-search-os" />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Знайди роботу з ШІ — курс LinkPeople Lab" />
@@ -25,9 +25,6 @@
 </head>
 <body>
 <a class="skip-link" href="#main">Перейти до вмісту</a>
-
-<!-- PROTOTYPE MARKER — remove before production -->
-<div class="proto-bar"><div class="container"><span><b>Прототип.</b> Демонстраційні дані. Оплата не активована. Оферта та реквізити не опубліковані.</span></div></div>
 
 <header class="site-header" id="siteHeader">
   <div class="container header-inner">
@@ -246,9 +243,16 @@
         <div class="card">
           <div class="prod-price" style="margin-top:0">575 грн</div>
           <p class="muted" style="font-size:.88rem">Разовий платіж</p>
-          <!-- PAYMENT NOT ACTIVE IN PROTOTYPE -->
-          <button class="btn btn-primary btn-lg" style="margin-top:24px;width:100%;justify-content:center" disabled aria-disabled="true">Купити за 575 грн</button>
-          <p class="muted" style="font-size:.8rem;margin-top:10px;text-align:center">У прототипі оплата вимкнена</p>
+          <label class="consent-check" for="buyConsent">
+            <input type="checkbox" id="buyConsent" />
+            <span>Я ознайомився з <a href="/lab/oferta" target="_blank" rel="noopener noreferrer">офертою</a>, <a href="/lab/povernennia" target="_blank" rel="noopener noreferrer">правилами повернення</a> та <a href="/lab/privacy" target="_blank" rel="noopener noreferrer">політикою приватності</a> і приймаю їх.</span>
+          </label>
+          <!-- Продаж вмикається ОСТАННІМ, після реальної тестової покупки на 575 грн.
+               Щоб відкрити оплату: поставити data-sale="open" на кнопці нижче (тоді її вмикає
+               чекбокс згоди) і прибрати абзац .sale-closed-note. Обробник checkout додається,
+               коли підключимо платіжний провайдер (WayForPay). -->
+          <button class="btn btn-primary btn-lg" id="buyBtn" data-sale="closed" style="margin-top:16px;width:100%;justify-content:center" disabled aria-disabled="true">Купити за 575 грн</button>
+          <p class="muted sale-closed-note" style="font-size:.8rem;margin-top:10px;text-align:center">Продаж відкриємо найближчим часом.</p>
         </div>
         <div class="card">
           <h3 class="h-card">Що зазвичай робиться окремо</h3>
@@ -260,7 +264,7 @@
           </ul>
           <p class="muted" style="margin-top:16px">У продукті ви отримуєте систему, за якою робите це самостійно — і не для однієї вакансії, а для багатьох.</p>
           <div class="note-box" style="margin-top:18px">
-            Умови повернення та публічний договір будуть опубліковані до старту продажів. У прототипі вони навмисно відсутні.
+            Оплата разова, без підписки. Повні умови — у <a href="/lab/oferta">публічній оферті</a> та <a href="/lab/povernennia">правилах повернення коштів</a>.
           </div>
         </div>
       </div>
@@ -283,12 +287,12 @@
 
   <section class="section-sm theme-dark" aria-label="Реквізити продавця">
     <div class="container">
-      <div style="border-top:1px solid rgba(255,255,255,.12);padding-top:24px;font-size:.88rem;line-height:1.7;opacity:.8;max-width:70ch">
-        <p style="margin:0 0 6px">Фізична особа-підприємець <span class="ph">[ПІБ]</span></p>
-        <p style="margin:0 0 6px">Реєстраційний номер облікової картки платника податків: <span class="ph">[ІПН]</span></p>
-        <p style="margin:0 0 6px">Адреса: <span class="ph">[АДРЕСА]</span></p>
-        <p style="margin:0 0 6px">Телефон: <span class="ph">[ТЕЛЕФОН]</span> · Електронна пошта: <span class="ph">[EMAIL]</span></p>
-        <p style="margin:12px 0 0"><a href="/lab/oferta">Публічна оферта</a> · <a href="/lab/povernennia">Правила повернення коштів</a> · <a href="/lab/umovy">Умови надання послуги</a></p>
+      <div style="border-top:1px solid rgba(255,255,255,.12);padding-top:24px;font-size:.88rem;line-height:1.75;opacity:.8;max-width:72ch">
+        <p style="margin:0 0 6px">Продавець: фізична особа-підприємець Варламова Онат Ольга Олегівна</p>
+        <p style="margin:0 0 6px">РНОКПП: 3245710729 · Запис у ЄДР: № 2010350000000634098 від 02.09.2024</p>
+        <p style="margin:0 0 6px">Адреса реєстрації: Україна, 02105, місто Київ, вул. Будівельників (Дніпровський р-н), будинок 1, корпус 4, квартира 78</p>
+        <p style="margin:0 0 6px">Телефон: <a href="tel:+380504693316">+380504693316</a> · Пошта: <a href="mailto:lola@linkpeople.agency">lola@linkpeople.agency</a></p>
+        <p style="margin:12px 0 0"><a href="/lab/oferta">Публічна оферта</a> · <a href="/lab/povernennia">Правила повернення коштів</a> · <a href="/lab/umovy">Умови надання послуги</a> · <a href="/lab/privacy">Політика приватності</a></p>
       </div>
     </div>
   </section>
@@ -311,5 +315,22 @@
 </footer>
 
 <script src="/assets/js/main.js" defer></script>
+<script>
+  /* Згода перед оплатою. Кнопка активна лише коли продаж відкрито (data-sale="open")
+     І поставлено відмітку згоди. Поки data-sale="closed" — кнопка завжди вимкнена. */
+  (function () {
+    var btn = document.getElementById('buyBtn');
+    var chk = document.getElementById('buyConsent');
+    if (!btn || !chk) return;
+    var saleOpen = btn.getAttribute('data-sale') === 'open';
+    function sync() {
+      var ok = saleOpen && chk.checked;
+      btn.disabled = !ok;
+      btn.setAttribute('aria-disabled', ok ? 'false' : 'true');
+    }
+    chk.addEventListener('change', sync);
+    sync();
+  })();
+</script>
 </body>
 </html>
