@@ -518,6 +518,14 @@ main .file-actions .btn { white-space: nowrap; }
 .lp-author-role { font-size: .9rem; letter-spacing: .01em; color: var(--accent); margin: 0; }
 .lp-author p:last-child { margin: 4px 0 0; line-height: 1.7; color: var(--text-muted-dark); }
 
+/* job-search-os hero: text + before/after résumé art */
+.jsos-hero-grid { display: grid; gap: clamp(28px,5vw,56px); align-items: center; }
+@media (min-width: 880px) { .jsos-hero-grid { grid-template-columns: 1.08fr .92fr; } }
+.jsos-hero-copy { min-width: 0; }
+.jsos-hero-art { display: flex; justify-content: center; }
+.jsos-hero-art svg { width: 100%; max-width: 460px; height: auto; }
+@media (max-width: 879px) { .jsos-hero-art { margin: 6px auto 0; max-width: 400px; } }
+
 /* compact Lab footer (sales page only) */
 .lab-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 16px 40px; border-top: 1px solid var(--border-dark); padding-top: 26px; }
 .lab-foot-brand { display: flex; flex-direction: column; gap: 6px; }
