@@ -442,3 +442,59 @@ main .file-actions .btn { white-space: nowrap; }
   .lesson-nav-btn.next { text-align: left; }
   .lesson-nav-btn.is-empty { display: none; }
 }
+
+/* ===== Product landing refresh (12.12) ======================================
+   Sales page lab/job-search-os.html: course-only top bar, "what's inside"
+   and "programme" two-column tables, author block, price anchor note,
+   before/after resume example. */
+
+/* trimmed course-only header (replaces agency chrome on the sales page) */
+.course-head { position: sticky; top: 0; z-index: 40; background: rgba(11,13,15,.82); backdrop-filter: saturate(140%) blur(10px); border-bottom: 1px solid var(--border-dark); }
+.course-head .container { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 13px; }
+.course-head .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--text-light); text-decoration: none; }
+.course-head .brand-mark { width: 30px; height: auto; }
+.course-head .brand-word { font-weight: 600; font-size: 1rem; letter-spacing: -0.01em; }
+@media (max-width: 440px) { .course-head .brand-word { display: none; } }
+
+/* two-column sales tables (what's inside / programme) */
+.lp-table { width: 100%; border-collapse: collapse; margin: 6px 0 2px; }
+.lp-table th, .lp-table td { text-align: left; vertical-align: top; padding: 15px 18px; border-top: 1px solid var(--border-dark); line-height: 1.5; }
+.theme-light .lp-table th, .theme-light .lp-table td { border-top-color: var(--border-light); }
+.lp-table tr:last-child td, .lp-table tr:last-child th { border-bottom: 1px solid var(--border-dark); }
+.theme-light .lp-table tr:last-child td, .theme-light .lp-table tr:last-child th { border-bottom-color: var(--border-light); }
+.lp-table th { width: 42%; font-weight: 600; font-size: .98rem; color: var(--text-light); }
+.theme-light .lp-table th { color: var(--text-dark, #14171b); }
+.lp-table td { font-size: .95rem; color: var(--text-muted-dark); }
+.theme-light .lp-table td { color: var(--text-muted-light); }
+.lp-table .dur { color: var(--accent); font-weight: 400; white-space: nowrap; }
+@media (max-width: 620px) {
+  .lp-table, .lp-table tbody, .lp-table tr, .lp-table th, .lp-table td { display: block; width: auto; }
+  .lp-table td { border-top: 0; padding-top: 2px; }
+  .theme-light .lp-table td { border-top: 0; }
+  .lp-table tr:last-child td { border-bottom: 0; }
+  .lp-table th { padding-bottom: 4px; }
+}
+
+/* author / "who's behind" block */
+.lp-author { display: grid; gap: 14px; max-width: 72ch; }
+.lp-author .lp-author-years { font-family: var(--font-serif); font-size: clamp(1.3rem,2.4vw,1.8rem); line-height: 1.2; color: var(--text-light); margin: 0; }
+.lp-author p { margin: 0; line-height: 1.7; color: var(--text-muted-dark); }
+
+/* price anchor ("чому саме стільки") — reference, not a second CTA */
+.price-anchor { max-width: 64ch; margin-top: 26px; padding: 18px 20px; border: 1px solid var(--border-dark); border-radius: var(--radius-btn); }
+.theme-light .price-anchor { border-color: var(--border-light); }
+.price-anchor b { display: block; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+.price-anchor p { margin: 0; font-size: .95rem; line-height: 1.6; color: var(--text-muted-dark); }
+.theme-light .price-anchor p { color: var(--text-muted-light); }
+.price-anchor .ref-note { margin-top: 10px; font-size: .88rem; font-style: italic; }
+
+/* before/after resume example (section 5) */
+.ba-example { display: grid; gap: 14px; margin-top: 22px; }
+@media (min-width: 720px) { .ba-example { grid-template-columns: 1fr 1fr; } }
+.ba-col { border: 1px solid var(--border-dark); border-radius: 12px; padding: 16px 18px; background: var(--surface-dark); }
+.ba-col .ba-tag { font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; font-weight: 600; color: var(--text-muted-dark); }
+.ba-col.after { border-color: rgba(95,162,60,.4); }
+.ba-col.after .ba-tag { color: var(--accent); }
+.ba-col p { margin: 8px 0 0; font-size: .95rem; line-height: 1.55; }
+.ba-basis { grid-column: 1 / -1; font-size: .88rem; line-height: 1.6; color: var(--text-muted-dark); }
+.ba-basis b { color: var(--text-light); font-weight: 600; }
