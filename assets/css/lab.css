@@ -508,3 +508,22 @@ main .file-actions .btn { white-space: nowrap; }
 .materials-shot { margin: 26px auto 2px; max-width: 760px; text-align: center; }
 .materials-shot img { display: block; width: 100%; height: auto; border-radius: 14px; }
 .materials-shot figcaption { margin-top: 13px; font-size: .86rem; line-height: 1.5; color: var(--text-muted-light); }
+
+/* resume-fact line inside the before/after example */
+.ba-fact { grid-column: 1 / -1; margin: 0; font-size: .95rem; line-height: 1.5; color: var(--text-muted-dark); }
+.ba-fact b { color: var(--text-light); font-weight: 600; }
+
+/* author block — name + role line */
+.lp-author-name { font-family: var(--font-serif); font-size: clamp(1.5rem,3vw,2rem); line-height: 1.15; color: var(--text-light); margin: 0; }
+.lp-author-role { font-size: .9rem; letter-spacing: .01em; color: var(--accent); margin: 0; }
+.lp-author p:last-child { margin: 4px 0 0; line-height: 1.7; color: var(--text-muted-dark); }
+
+/* compact Lab footer (sales page only) */
+.lab-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 16px 40px; border-top: 1px solid var(--border-dark); padding-top: 26px; }
+.lab-foot-brand { display: flex; flex-direction: column; gap: 6px; }
+.lab-foot-name { font-weight: 600; font-size: 1.02rem; color: var(--text-light); }
+.lab-foot-support { font-size: .9rem; color: var(--text-muted-dark); }
+.lab-foot-support a { color: var(--text-light); }
+.lab-foot-links { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: .9rem; }
+.lab-foot-links a { color: var(--text-muted-dark); text-decoration: none; }
+.lab-foot-links a:hover { color: var(--accent); }
