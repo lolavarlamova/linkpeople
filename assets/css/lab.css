@@ -515,16 +515,36 @@ main .file-actions .btn { white-space: nowrap; }
 
 /* author block — name + role line */
 .lp-author-name { font-family: var(--font-serif); font-size: clamp(1.5rem,3vw,2rem); line-height: 1.15; color: var(--text-light); margin: 0; }
-.lp-author-role { font-size: .9rem; letter-spacing: .01em; color: var(--accent); margin: 0; }
+.lp-author-role { font-size: .95rem; letter-spacing: .01em; color: var(--accent); margin: 4px 0 0; }
+.lp-author-sub { font-size: .92rem; color: var(--text-muted-dark); margin: 2px 0 0; }
 .lp-author p:last-child { margin: 4px 0 0; line-height: 1.7; color: var(--text-muted-dark); }
 
-/* job-search-os hero: text + before/after résumé art */
-.jsos-hero-grid { display: grid; gap: clamp(28px,5vw,56px); align-items: center; }
-@media (min-width: 880px) { .jsos-hero-grid { grid-template-columns: 1.08fr .92fr; } }
+/* author block with portrait */
+.lp-author--photo { display: grid; gap: clamp(20px,4vw,44px); align-items: center; }
+@media (min-width: 740px) { .lp-author--photo { grid-template-columns: 300px 1fr; } }
+.lp-author-photo { margin: 0; }
+.lp-author-photo img { display: block; width: 100%; height: auto; border-radius: 18px; object-fit: cover; box-shadow: 0 30px 70px -30px rgba(0,0,0,.5); }
+@media (max-width: 739px) { .lp-author-photo img { max-width: 190px; } }
+.lp-author-body .lp-author-sub + p { margin-top: 16px; }
+
+/* job-search-os hero: text + real course preview */
+.lab-hero.jsos-hero { padding-block: clamp(52px,7vw,92px) clamp(30px,4vw,54px); }
+.jsos-hero-grid { display: grid; gap: clamp(26px,4vw,52px); align-items: center; }
+@media (min-width: 900px) { .jsos-hero-grid { grid-template-columns: 1.12fr .88fr; } }
 .jsos-hero-copy { min-width: 0; }
-.jsos-hero-art { display: flex; justify-content: center; }
-.jsos-hero-art svg { width: 100%; max-width: 460px; height: auto; }
-@media (max-width: 879px) { .jsos-hero-art { margin: 6px auto 0; max-width: 400px; } }
+.lab-hero.jsos-hero .h-hero { max-width: 17ch; }
+.jsos-hero-shot { margin: 0; }
+.jsos-hero-shot img {
+  display: block; width: 100%; height: auto; border-radius: 16px;
+  border: 1px solid rgba(255,255,255,.1);
+  box-shadow: 0 30px 70px -28px rgba(0,0,0,.55);
+}
+.jsos-hero-shot figcaption { margin-top: 12px; font-size: .85rem; color: var(--text-muted-dark); text-align: center; }
+@media (max-width: 899px) {
+  .jsos-hero-shot { margin-top: 2px; }
+  .jsos-hero-shot img { max-width: 520px; margin-inline: auto; }
+  .jsos-hero-shot figcaption { max-width: 520px; margin-inline: auto; }
+}
 
 /* compact Lab footer (sales page only) */
 .lab-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 16px 40px; border-top: 1px solid var(--border-dark); padding-top: 26px; }
