@@ -489,12 +489,22 @@ main .file-actions .btn { white-space: nowrap; }
 .price-anchor .ref-note { margin-top: 10px; font-size: .88rem; font-style: italic; }
 
 /* before/after resume example (section 5) */
-.ba-example { display: grid; gap: 14px; margin-top: 22px; }
+.ba-example { display: grid; gap: 14px; margin-top: 24px; max-width: 920px; }
 @media (min-width: 720px) { .ba-example { grid-template-columns: 1fr 1fr; } }
-.ba-col { border: 1px solid var(--border-dark); border-radius: 12px; padding: 16px 18px; background: var(--surface-dark); }
+.ba-req { grid-column: 1 / -1; margin: 0; font-size: .92rem; line-height: 1.55; color: var(--text-muted-dark); }
+.ba-req span { color: var(--text-light); font-style: italic; }
+.ba-col { border: 1px solid var(--border-dark); border-radius: 12px; padding: 16px 18px; background: var(--surface-dark); display: flex; flex-direction: column; gap: 8px; }
 .ba-col .ba-tag { font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; font-weight: 600; color: var(--text-muted-dark); }
 .ba-col.after { border-color: rgba(95,162,60,.4); }
 .ba-col.after .ba-tag { color: var(--accent); }
-.ba-col p { margin: 8px 0 0; font-size: .95rem; line-height: 1.55; }
-.ba-basis { grid-column: 1 / -1; font-size: .88rem; line-height: 1.6; color: var(--text-muted-dark); }
+.ba-col p { margin: 0; font-size: 1rem; line-height: 1.5; color: var(--text-light); }
+.ba-col .ba-note { font-size: .82rem; line-height: 1.45; color: var(--text-muted-dark); margin-top: auto; }
+.ba-basis { grid-column: 1 / -1; font-size: .9rem; line-height: 1.65; color: var(--text-muted-dark); border-left: 3px solid var(--accent); padding: 2px 0 2px 14px; }
+.ba-basis.ba-notadd { border-left-color: var(--lab-stop); }
 .ba-basis b { color: var(--text-light); font-weight: 600; }
+.ba-caption { grid-column: 1 / -1; margin: 2px 0 0; font-size: .8rem; font-style: italic; line-height: 1.5; color: var(--text-muted-dark); opacity: .9; }
+
+/* materials screenshot (section 4) */
+.materials-shot { margin: 26px auto 2px; max-width: 760px; text-align: center; }
+.materials-shot img { display: block; width: 100%; height: auto; border-radius: 14px; }
+.materials-shot figcaption { margin-top: 13px; font-size: .86rem; line-height: 1.5; color: var(--text-muted-light); }
