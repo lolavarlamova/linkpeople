@@ -534,8 +534,7 @@ main .file-actions .btn { white-space: nowrap; }
 }
 .lp-author-photo img {
   display: block; width: 100%; height: 100%;
-  object-fit: cover; object-position: 50% 18%;
-  transform: scale(1.32); transform-origin: 50% 20%;
+  object-fit: cover; object-position: 50% 30%;
 }
 @media (max-width: 739px) { .lp-author-photo { width: 150px; } }
 .lp-author-body .lp-author-sub + p { margin-top: 16px; }
