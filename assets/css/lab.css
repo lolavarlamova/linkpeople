@@ -558,6 +558,75 @@ main .file-actions .btn { white-space: nowrap; }
   .jsos-hero-shot figcaption { max-width: 520px; margin-inline: auto; }
 }
 
+/* ── animated hero panel (replaces the static screenshot) ───────────── */
+.jsos-anim { margin: 0; }
+.ja-stage {
+  --loop: 15s;
+  position: relative;
+  background: var(--surface-dark);
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 16px;
+  box-shadow: 0 30px 70px -28px rgba(0,0,0,.55);
+  padding: clamp(18px,2.3vw,30px);
+  display: flex; flex-direction: column; justify-content: center;
+  gap: clamp(9px,1.1vw,13px);
+  overflow: hidden;
+}
+.ja-card {
+  background: var(--lab-paper); color: var(--lab-paper-ink);
+  border-radius: 12px;
+  padding: clamp(13px,1.5vw,18px) clamp(15px,1.7vw,20px);
+  box-shadow: 0 12px 26px -18px rgba(0,0,0,.55);
+  opacity: 0; will-change: opacity, transform;
+}
+.ja-tag {
+  display: inline-block; font-size: .64rem; letter-spacing: .13em;
+  text-transform: uppercase; font-weight: 700; color: var(--lab-paper-muted);
+  margin-bottom: 9px;
+}
+.ja-tag-rose { color: var(--rose); }
+.ja-tag-go { color: var(--accent-ink); }
+.ja-row { margin: 4px 0; font-size: clamp(.82rem,1.04vw,.95rem); line-height: 1.4; color: var(--lab-paper-ink); }
+.ja-mut { color: var(--lab-paper-muted); }
+.ja-hl { position: relative; display: inline-block; font-weight: 600; }
+.ja-hl > span { position: relative; z-index: 1; }
+.ja-hl::after {
+  content: ""; position: absolute; left: -3px; right: -3px; bottom: 1px; height: 44%;
+  background: rgba(130,172,112,.40); border-radius: 3px; z-index: 0;
+  transform: scaleX(0); transform-origin: left;
+}
+.ja-fact { margin: 0; font-size: clamp(.84rem,1.05vw,.96rem); line-height: 1.45; color: var(--lab-paper-ink); }
+.ja-fact b { font-weight: 700; }
+.ja-res-row { margin: 4px 0; font-size: clamp(.8rem,1vw,.92rem); line-height: 1.4; color: var(--lab-paper-ink); }
+.ja-up { font-style: normal; font-weight: 800; color: var(--accent-ink); margin-right: 7px; }
+.ja-ok::before { content: "\2713\00a0"; font-weight: 800; color: var(--accent-ink); }
+.ja-flow { display: flex; align-items: center; justify-content: center; gap: 9px; opacity: 0; }
+.ja-flow::before, .ja-flow::after { content: ""; height: 1px; width: 24px; background: rgba(244,238,226,.28); }
+.ja-flow span { font-size: .6rem; letter-spacing: .13em; text-transform: uppercase; color: var(--text-muted-dark); }
+.ja-flow-1 span { color: var(--blush); }
+
+.ja-vac    { animation: jaVac   var(--loop) ease both infinite; }
+.ja-hl::after { animation: jaSweep var(--loop) ease both infinite; }
+.ja-flow-1 { animation: jaFlow1 var(--loop) ease both infinite; }
+.ja-exp    { animation: jaExp   var(--loop) ease both infinite; }
+.ja-flow-2 { animation: jaFlow2 var(--loop) ease both infinite; }
+.ja-res    { animation: jaRes   var(--loop) ease both infinite; }
+
+@keyframes jaVac   { 0%{opacity:0;transform:translateY(10px)} 6%{opacity:1;transform:none} 80%{opacity:1;transform:none} 88%{opacity:0;transform:translateY(-6px)} 100%{opacity:0} }
+@keyframes jaSweep { 0%,10%{transform:scaleX(0)} 18%{transform:scaleX(1)} 80%{transform:scaleX(1)} 88%{transform:scaleX(0)} 100%{transform:scaleX(0)} }
+@keyframes jaFlow1 { 0%,20%{opacity:0} 27%{opacity:1} 80%{opacity:1} 88%{opacity:0} 100%{opacity:0} }
+@keyframes jaExp   { 0%,24%{opacity:0;transform:translateY(10px)} 32%{opacity:1;transform:none} 80%{opacity:1;transform:none} 88%{opacity:0;transform:translateY(-6px)} 100%{opacity:0} }
+@keyframes jaFlow2 { 0%,40%{opacity:0} 47%{opacity:1} 80%{opacity:1} 88%{opacity:0} 100%{opacity:0} }
+@keyframes jaRes   { 0%,44%{opacity:0;transform:translateY(10px)} 53%{opacity:1;transform:none} 80%{opacity:1;transform:none} 88%{opacity:0;transform:translateY(-6px)} 100%{opacity:0} }
+
+@media (max-width: 899px) {
+  .jsos-anim .ja-stage { max-width: 480px; margin-inline: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ja-card, .ja-flow { opacity: 1 !important; transform: none !important; animation: none !important; }
+  .ja-hl::after { transform: scaleX(1) !important; animation: none !important; }
+}
+
 /* compact Lab footer (sales page only) */
 .lab-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 16px 40px; border-top: 1px solid var(--border-dark); padding-top: 26px; }
 .lab-foot-brand { display: flex; flex-direction: column; gap: 6px; }
