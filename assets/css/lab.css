@@ -241,7 +241,9 @@ a.mod-row .arrow { color: var(--accent); }
 /* =====================================================================
    /lab as a landing — Redesign E (2026-11-12)
    ===================================================================== */
-.lab-hero.hero-paper { margin-top: -76px; padding: calc(76px + clamp(48px, 6vw, 96px)) 0 clamp(72px, 8vw, 120px); }
+.lab-hero.hero-paper { margin-top: -76px; padding: calc(76px + clamp(48px, 6vw, 96px)) 0 clamp(30px, 4vw, 56px); }
+/* курс починається одразу під кнопками героя — без пів екрана порожнечі */
+#course { padding-top: clamp(34px, 4vw, 56px); }
 .lab-hero-grid { display: grid; gap: clamp(36px, 5vw, 64px); align-items: center; }
 @media (min-width: 960px) { .lab-hero-grid { grid-template-columns: 1.15fr .85fr; } }
 .lab-hero .h-hero { margin-top: 22px; max-width: 14ch; }
@@ -253,7 +255,8 @@ a.mod-row .arrow { color: var(--accent); }
   background: url("/assets/img/brand/collage-2.webp") center / cover no-repeat;
   box-shadow: 0 30px 70px -30px rgba(38, 64, 47, .45); transform: rotate(1.2deg);
 }
-@media (max-width: 959px) { .lab-hero-visual { min-height: 260px; transform: none; } }
+/* на телефоні ілюстрацію не показуємо — головне, щоб кнопки були видні без прокрутки */
+@media (max-width: 959px) { .lab-hero-visual { display: none; } }
 
 .prod-card .prod-price { color: inherit; }
 .prod-soon { margin-top: 10px; font-size: .92rem; font-weight: 600; color: var(--accent-ink); }

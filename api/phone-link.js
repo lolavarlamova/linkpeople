@@ -48,7 +48,7 @@ export default async function handler(req, res) {
     );
     const url = `${SITE_URL()}/api/enter?t=${encodeURIComponent(loginToken)}`;
     const svg = await qrSvg(url);
-    res.status(200).json({ ok: true, url, svg });
+    res.status(200).json({ ok: true, url, svg, tg: process.env.TELEGRAM_CHANNEL_URL || "" });
   } catch (e) {
     console.error("phone-link error:", e.message);
     res.status(500).json({ ok: false, error: "server" });

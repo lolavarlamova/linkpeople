@@ -14,6 +14,9 @@ import { signToken } from "../lib/token.js";
 import { qrSvg } from "../lib/qr.js";
 
 const SITE_URL = () => process.env.SITE_URL || "https://www.linkpeople.agency";
+// The Telegram invite is a secret (anyone with it can join), so it is handed out
+// ONLY alongside a confirmed, paid, active order — never in any static/public file.
+const TG_URL = () => process.env.TELEGRAM_CHANNEL_URL || "";
 const SHOW_WINDOW = 30 * 60; // issue the QR only for 30 min after payment
 const OID_RE = /^[A-Za-z0-9._-]{6,128}$/;
 const RATE_MAX = 60; // per IP per 10 min — generous; the oid is the real guard
@@ -74,16 +77,17 @@ export default async function handler(req, res) {
       );
       const url = `${SITE_URL()}/api/enter?t=${encodeURIComponent(loginToken)}`;
       const svg = await qrSvg(url);
-      res.status(200).json({ status: "ready", url, svg });
+      res.status(200).json({ status: "ready", url, svg, tg: TG_URL() });
       return;
     } catch (e) {
       console.error("order-qr sign/render error:", e.message);
-      res.status(200).json({ status: "mailed" });
+      res.status(200).json({ status: "mailed", tg: TG_URL() });
       return;
     }
   }
 
   // Order exists but the QR window has passed (or it is no longer active):
-  // the login link lives in the email instead.
-  res.status(200).json({ status: "mailed" });
+  // the login link lives in the email instead. Still a confirmed paid order,
+  // so the Telegram invite may be offered.
+  res.status(200).json({ status: "mailed", tg: isActive(order, now) ? TG_URL() : "" });
 }

@@ -105,11 +105,12 @@
 <!-- Meta Pixel: подія Purchase надсилається лише після згоди (через lpTrack у consent.js).
      Коли налаштуємо returnUrl у WayForPay, додати до нього ?order=<orderReference>,
      щоб покупка рахувалася один раз і не дублювалася при оновленні сторінки. -->
-<script src="/assets/js/tg.js" defer></script>
 <script>
 /* QR для входу з телефона. Показуємо лише для підтверджено оплаченого замовлення
    у вікні 30 хв після оплати (сервер вирішує). Покупець може повернутися з оплати
-   раніше за вебхук — тоді статус "pending", коротко перевіряємо ще кілька разів. */
+   раніше за вебхук — тоді статус "pending", коротко перевіряємо ще кілька разів.
+   Telegram-посилання (секрет) теж приходить у цій гейтованій відповіді — лише для
+   оплаченого замовлення, ніколи зі статичного файлу. */
 (function () {
   var block = document.getElementById('qr-block');
   var state = document.getElementById('qr-state');
@@ -121,12 +122,23 @@
   block.hidden = false;
   state.innerHTML = checking();
   var tries = 0, MAX = 12; // ~30 c при кроці 2.5 c
+  var tgShown = false;
+  function showTg(url) {
+    if (tgShown || !url) return;
+    var slot = document.querySelector('[data-tg-slot]');
+    if (!slot) return;
+    var a = slot.querySelector('a[data-tg-link]');
+    if (a) a.setAttribute('href', url);
+    slot.hidden = false;
+    tgShown = true;
+  }
 
   poll();
   function poll() {
     fetch('/api/order-qr?order=' + encodeURIComponent(oid), { headers: { 'Accept': 'application/json' } })
       .then(function (r) { return r.json().catch(function () { return {}; }); })
       .then(function (d) {
+        if (d && d.tg) showTg(d.tg);
         var s = (d && d.status) || 'pending';
         if (s === 'ready' && d.svg) { state.innerHTML = ready(d.svg, d.url); return; }
         if (s === 'mailed') { state.innerHTML = mailed(); return; }

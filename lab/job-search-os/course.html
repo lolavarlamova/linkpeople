@@ -80,7 +80,21 @@
   </div>
 </footer>
 <script src="/assets/js/lab.js" defer></script>
-<script src="/assets/js/tg.js" defer></script>
+<script>
+/* Telegram-канал: посилання — секрет, тож беремо його з гейтованого ендпоінта
+   (та сама кука, що й доступ до курсу), а не зі статичного файлу. */
+(function () {
+  var slot = document.querySelector('[data-tg-slot]');
+  if (!slot) return;
+  var a = slot.querySelector('a[data-tg-link]');
+  fetch('/api/tg-link', { headers: { 'Accept': 'application/json' } })
+    .then(function (r) { return r.json().catch(function () { return {}; }); })
+    .then(function (d) {
+      if (d && d.ok && d.url) { if (a) a.setAttribute('href', d.url); slot.hidden = false; }
+    })
+    .catch(function () {});
+})();
+</script>
 <script>
 /* «Відкрити на телефоні»: бере свіже персональне посилання для вже залогіненого
    користувача (кука підтверджена) і показує QR, намальований на сервері. */
