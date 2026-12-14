@@ -244,6 +244,11 @@
         <div class="prod-price" style="margin-top:0">575 грн</div>
         <p class="muted" style="font-size:.95rem;margin-top:10px">6 відеоуроків, готові запити до ШІ, робочий зошит, шаблони, трекер і демо-кейс.</p>
         <p class="muted" style="font-size:.95rem;margin-top:10px">Доступ на 12 місяців. Навчайтеся у власному темпі та повертайтеся до матеріалів під час пошуку.</p>
+        <label class="buy-field" for="buyEmail" style="display:block;margin-top:16px">
+          <span style="display:block;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--text-muted-dark);margin-bottom:8px">Пошта для доступу до курсу</span>
+          <input class="buy-input" id="buyEmail" name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" />
+        </label>
+        <p class="gate-err" id="buyErr"></p>
         <label class="consent-check" for="buyConsent">
           <input type="checkbox" id="buyConsent" />
           <span>Я ознайомився з <a href="/lab/oferta" target="_blank" rel="noopener noreferrer">офертою</a>, <a href="/lab/povernennia" target="_blank" rel="noopener noreferrer">правилами повернення</a> та <a href="/lab/privacy" target="_blank" rel="noopener noreferrer">політикою приватності</a> і приймаю їх.</span>
@@ -307,20 +312,49 @@
 
 <script src="/assets/js/main.js" defer></script>
 <script>
-  /* Згода перед оплатою. Кнопка активна лише коли продаж відкрито (data-sale="open")
-     І поставлено відмітку згоди. Поки data-sale="closed" — кнопка завжди вимкнена. */
+  /* Згода + пошта перед оплатою. Кнопка активна лише коли продаж відкрито
+     (data-sale="open"), поставлено відмітку згоди і введено коректну пошту.
+     Поки data-sale="closed" — кнопка завжди вимкнена, запит на оплату не йде. */
   (function () {
     var btn = document.getElementById('buyBtn');
     var chk = document.getElementById('buyConsent');
+    var email = document.getElementById('buyEmail');
+    var err = document.getElementById('buyErr');
     if (!btn || !chk) return;
     var saleOpen = btn.getAttribute('data-sale') === 'open';
+    var EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+    function emailOk() { return !!email && EMAIL_RE.test((email.value || '').trim()); }
     function sync() {
-      var ok = saleOpen && chk.checked;
+      var ok = saleOpen && chk.checked && emailOk();
       btn.disabled = !ok;
       btn.setAttribute('aria-disabled', ok ? 'false' : 'true');
     }
     chk.addEventListener('change', sync);
+    if (email) email.addEventListener('input', sync);
     sync();
+
+    btn.addEventListener('click', function () {
+      if (!saleOpen || btn.disabled) return;
+      if (err) err.textContent = '';
+      var label = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Готуємо оплату…';
+      fetch('/api/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: (email.value || '').trim() })
+      }).then(function (r) { return r.json().catch(function () { return {}; }); })
+        .then(function (d) {
+          if (d && d.ok && d.url) { window.location.href = d.url; return; }
+          throw new Error((d && d.error) || 'fail');
+        })
+        .catch(function () {
+          btn.disabled = false;
+          btn.textContent = label;
+          if (err) err.textContent = 'Не вдалося відкрити оплату. Спробуйте ще раз або напишіть на lola@linkpeople.agency.';
+          sync();
+        });
+    });
   })();
 </script>
 </body>

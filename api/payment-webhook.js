@@ -41,6 +41,15 @@ export default async function handler(req, res) {
     return;
   }
   if (!result || !result.ok || !result.order) {
+    // A valid-signature event that simply grants nothing (e.g. a non-success
+    // status) comes back with an ack and no order — acknowledge it (200) so the
+    // provider stops retrying. Only a missing/failed signature falls through to 400.
+    if (result && result.ack) {
+      res.status(result.ack.status || 200);
+      if (result.ack.headers) for (const [k, v] of Object.entries(result.ack.headers)) res.setHeader(k, v);
+      res.end(result.ack.body != null ? result.ack.body : "OK");
+      return;
+    }
     res.status(400).json({ ok: false, error: "signature" });
     return;
   }
