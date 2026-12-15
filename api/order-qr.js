@@ -18,6 +18,12 @@ const SITE_URL = () => process.env.SITE_URL || "https://www.linkpeople.agency";
 // ONLY alongside a confirmed, paid, active order — never in any static/public file.
 const TG_URL = () => process.env.TELEGRAM_CHANNEL_URL || "";
 const SHOW_WINDOW = 30 * 60; // issue the QR only for 30 min after payment
+// The QR link itself is short-lived: it is a "scan it now on your phone" code, not a
+// year-long key. If a bystander photographs the thank-you screen, the code is dead in
+// minutes. The minted session cookie still lasts the full 12-month access window
+// (api/enter.js uses access_exp, below, for the cookie TTL — unchanged), and later
+// re-access is always available via the emailed login link / the /access page.
+const SCAN_TTL = 15 * 60; // the QR login link lives 15 minutes
 const OID_RE = /^[A-Za-z0-9._-]{6,128}$/;
 const RATE_MAX = 60; // per IP per 10 min — generous; the oid is the real guard
 
@@ -73,7 +79,7 @@ export default async function handler(req, res) {
     try {
       const loginToken = signToken(
         { email: order.email, oid: order.oid, typ: "login", access_exp: order.expires_at },
-        { expiresInSec: Math.max(60, order.expires_at - now) }
+        { expiresInSec: Math.max(60, Math.min(SCAN_TTL, order.expires_at - now)) }
       );
       const url = `${SITE_URL()}/api/enter?t=${encodeURIComponent(loginToken)}`;
       const svg = await qrSvg(url);
