@@ -1,11 +1,16 @@
-// Magic-link entry point. Verifies the emailed login token and, if valid, sets a
-// long-lived httpOnly access cookie, then redirects into the course.
+// Magic-link entry point. Verifies a login token and, if valid, sets a long-lived
+// httpOnly access cookie, then redirects into the course.
 //
-// The purchase email's login link stays valid for the whole access window
-// (12 months) and is reusable; a re-requested link from /access is shorter-lived.
-// Either way the browser cookie it mints lasts until the order's access window ends
-// (12 months) — that same exp is what auto-expires access with no extra mechanism.
+// Two kinds of login link:
+//   - EMAIL links (purchase email, /access re-send): reusable for the whole access
+//     window — a buyer can re-open the email as often as they need.
+//   - QR links (thank-you page, "open on phone"): ONE-TIME. They carry `ou:1` + a
+//     unique `jti`; the first device to use the link consumes the jti here, so a second
+//     scan — e.g. from a photo of the screen — is rejected. A fresh code is always one
+//     tap / one email away.
+// Either way the cookie it mints lasts until the order's access window ends (12 months).
 import { verifyToken, signToken } from "../lib/token.js";
+import { redis } from "../lib/store.js";
 
 const COURSE = "/lab/job-search-os/course";
 const ACCESS = "/lab/job-search-os/access";
@@ -16,7 +21,7 @@ function redirect(res, location) {
   res.end();
 }
 
-export default function handler(req, res) {
+export default async function handler(req, res) {
   const token = (req.query && req.query.t) || "";
   const payload = verifyToken(token);
 
@@ -34,7 +39,25 @@ export default function handler(req, res) {
     return;
   }
 
-  // Mint a session cookie token (distinct from the emailed login token).
+  // One-time QR links: atomically burn the jti. SET ... NX returns "OK" only on the
+  // first use; any later use gets null -> already consumed. The marker only needs to
+  // outlive the token itself (after payload.exp the signature check rejects it anyway).
+  if (payload.ou && payload.jti) {
+    const markerTtl = payload.exp ? Math.max(60, payload.exp - now) : 3600;
+    try {
+      const r = await redis(["SET", `used:${payload.jti}`, "1", "EX", markerTtl, "NX"]);
+      if (r !== "OK") {
+        redirect(res, ACCESS + "?e=used");
+        return;
+      }
+    } catch (e) {
+      // Fail OPEN: if the store is briefly unreachable, let a paying customer in rather
+      // than lock them out. One-time protection is best-effort, not a paywall.
+      console.error("enter consume error:", e.message);
+    }
+  }
+
+  // Mint a session cookie token (distinct from the login token).
   const sessionToken = signToken(
     { email: payload.email, oid: payload.oid, typ: "session" },
     { expiresInSec: ttl }

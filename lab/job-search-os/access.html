@@ -72,6 +72,7 @@
       var e = new URLSearchParams(location.search).get('e');
       if (e === 'needed') { hint.textContent = 'Щоб відкрити курс, увійдіть за посиланням із листа.'; hint.style.display = 'block'; }
       else if (e === 'expired') { hint.textContent = 'Посилання застаріло. Введіть пошту — надішлемо нове.'; hint.style.display = 'block'; }
+      else if (e === 'used') { hint.textContent = 'Цим QR-кодом уже відкрили курс. Код одноразовий — введіть пошту, і ми надішлемо нове посилання для входу.'; hint.style.display = 'block'; }
       else if (e === 'ended') { hint.textContent = 'Строк доступу завершився. Напишіть нам, якщо це помилка.'; hint.style.display = 'block'; }
     } catch (_) {}
 

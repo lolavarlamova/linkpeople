@@ -8,6 +8,7 @@
 // Webhook race: the buyer can land here before the payment webhook has recorded the
 // order. Then the order is simply not found yet -> status "pending" (the page polls a
 // few times). This is never an error.
+import crypto from "node:crypto";
 import { getOrder, isActive } from "../lib/orders.js";
 import { redis } from "../lib/store.js";
 import { signToken } from "../lib/token.js";
@@ -77,8 +78,10 @@ export default async function handler(req, res) {
   // Paid, active and still within the show window → issue the QR.
   if (isActive(order, now) && withinWindow) {
     try {
+      // One-time (ou) + unique id (jti): the first device to scan consumes the code in
+      // api/enter.js; a later scan from a photo of the screen is rejected.
       const loginToken = signToken(
-        { email: order.email, oid: order.oid, typ: "login", access_exp: order.expires_at },
+        { email: order.email, oid: order.oid, typ: "login", access_exp: order.expires_at, ou: 1, jti: crypto.randomBytes(16).toString("hex") },
         { expiresInSec: Math.max(60, Math.min(SCAN_TTL, order.expires_at - now)) }
       );
       const url = `${SITE_URL()}/api/enter?t=${encodeURIComponent(loginToken)}`;

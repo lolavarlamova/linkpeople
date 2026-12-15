@@ -5,6 +5,7 @@
 //
 // The emitted login link is short-lived (enough time to scan), but the session cookie
 // it mints on the phone lasts the full remaining access window — same as the email link.
+import crypto from "node:crypto";
 import { verifyToken, signToken } from "../lib/token.js";
 import { qrSvg } from "../lib/qr.js";
 
@@ -42,8 +43,10 @@ export default async function handler(req, res) {
   }
 
   try {
+    // One-time (ou) + unique id (jti): scanning the code on one phone consumes it, so
+    // the same code shown on screen cannot also be used from another device.
     const loginToken = signToken(
-      { email: session.email, oid: session.oid, typ: "login", access_exp: accessExp },
+      { email: session.email, oid: session.oid, typ: "login", access_exp: accessExp, ou: 1, jti: crypto.randomBytes(16).toString("hex") },
       { expiresInSec: Math.min(SCAN_TTL, windowLeft) }
     );
     const url = `${SITE_URL()}/api/enter?t=${encodeURIComponent(loginToken)}`;
