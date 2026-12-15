@@ -253,12 +253,11 @@
           <input type="checkbox" id="buyConsent" />
           <span>Я ознайомився з <a href="/lab/oferta" target="_blank" rel="noopener noreferrer">офертою</a>, <a href="/lab/povernennia" target="_blank" rel="noopener noreferrer">правилами повернення</a> та <a href="/lab/privacy" target="_blank" rel="noopener noreferrer">політикою приватності</a> і приймаю їх.</span>
         </label>
-        <!-- Продаж вмикається ОСТАННІМ, після реальної тестової покупки на 575 грн.
-             Щоб відкрити оплату: поставити data-sale="open" на кнопці нижче (тоді її вмикає
-             чекбокс згоди) і прибрати абзац .sale-closed-note. Обробник checkout додається,
-             коли підключимо платіжний провайдер (WayForPay). -->
-        <button class="btn btn-primary btn-lg" id="buyBtn" data-sale="closed" style="margin-top:16px;width:100%;justify-content:center" disabled aria-disabled="true">Отримати доступ · 575 грн</button>
-        <p class="muted sale-closed-note" style="font-size:.8rem;margin-top:10px;text-align:center">Продаж відкриємо найближчим часом.</p>
+        <!-- Продаж ВІДКРИТО (15 грудня). Оплата через plata by mono: кнопку вмикає
+             введена пошта + чекбокс згоди (data-sale="open"); сервер створює invoice
+             (api/checkout.js) лише коли env SALE_OPEN=1. Щоб швидко закрити продаж —
+             поверни data-sale="closed" або прибери SALE_OPEN у Vercel. -->
+        <button class="btn btn-primary btn-lg" id="buyBtn" data-sale="open" style="margin-top:16px;width:100%;justify-content:center" disabled aria-disabled="true">Отримати доступ · 575 грн</button>
         <p class="muted" style="font-size:.88rem;margin-top:14px">Після оплати отримаєте лист із персональним посиланням для входу. Без підписки та регулярних списань.</p>
         <p class="muted" style="font-size:.78rem;margin-top:12px"><a href="/lab/prodavets">Інформація про продавця</a> · <a href="/lab/oferta">Оферта</a> · <a href="/lab/povernennia">Повернення коштів</a></p>
       </div>
