@@ -39,36 +39,22 @@
   <!-- 1. HERO -->
   <section class="lab-hero jsos-hero theme-dark">
     <div class="container">
-      <div class="jsos-hero-grid">
-        <div class="jsos-hero-copy">
-          <span class="eyebrow">LinkPeople Lab · Знайди роботу з ШІ</span>
-          <h1 class="h-hero">Сильний спеціаліст. Слабке резюме?</h1>
-          <p class="lab-kicker">Як презентувати себе, щоб претендувати на більше.</p>
-          <p class="lead" style="max-width:54ch;margin-top:20px">Резюме під вакансію. Переконливі відповіді на співбесіді. Підготовка до розмови про зарплату. Практичний курс від рекрутингового агентства LinkPeople з інструментами ШІ.</p>
-          <div class="hero-cta" style="margin-top:30px;display:flex;gap:14px;flex-wrap:wrap;align-items:center">
-            <a class="btn btn-primary btn-lg" href="#access">Отримати доступ · 575 грн <span class="arrow" aria-hidden="true">→</span></a>
-          </div>
-          <p class="muted" style="margin-top:16px;font-size:.85rem">6 уроків · готові запити й шаблони · доступ 12 місяців</p>
+      <div class="jsos-hero-copy">
+        <span class="eyebrow">LinkPeople Lab · Знайди роботу з ШІ</span>
+        <h1 class="h-hero" style="max-width:20ch">Чому на співбесіду запрошують інших?</h1>
+        <p class="lab-kicker">Навіть якщо у вас більше досвіду.</p>
+        <p class="lead" style="max-width:52ch;margin-top:20px">Вміти працювати й вміти продати себе — дві різні навички. Першу ви вже маєте.</p>
+        <p style="margin-top:22px;font-weight:600;max-width:52ch">За 6 практичних уроків ви навчитеся використовувати ШІ, щоб:</p>
+        <ul class="tick-list" style="margin-top:16px;max-width:52ch">
+          <li>не витрачати час на невідповідні вакансії</li>
+          <li>адаптувати резюме під вимоги роботодавця</li>
+          <li>впевнено презентувати себе на співбесіді</li>
+          <li>аргументувати вищі зарплатні очікування</li>
+        </ul>
+        <div class="hero-cta" style="margin-top:30px;display:flex;gap:14px;flex-wrap:wrap;align-items:center">
+          <a class="btn btn-primary btn-lg" href="#access">Отримати доступ · 575 грн <span class="arrow" aria-hidden="true">→</span></a>
         </div>
-        <figure class="jsos-hero-shot jsos-anim" role="img" aria-label="Приклад: вакансія шукає досвід управління командою. У резюме було «Керувала відділом». Конкретніше: «Керувала командою з 8 людей: розподіляла задачі, наймала й навчала новачків».">
-          <div class="ja-stage" aria-hidden="true">
-            <div class="ja-card ja-vac">
-              <span class="ja-tag">Вакансія шукає</span>
-              <p class="ja-row"><span class="ja-hl"><span>Досвід управління командою</span></span></p>
-            </div>
-            <div class="ja-flow ja-flow-1"><span>у резюме</span></div>
-            <div class="ja-card ja-exp">
-              <span class="ja-tag ja-tag-rose">Було</span>
-              <p class="ja-fact ja-weak">Керувала відділом.</p>
-            </div>
-            <div class="ja-flow ja-flow-2"><span>конкретніше</span></div>
-            <div class="ja-card ja-res">
-              <span class="ja-tag ja-tag-go">Стало</span>
-              <p class="ja-fact">Керувала командою з <b>8 людей</b>: розподіляла задачі, наймала й навчала новачків.</p>
-            </div>
-          </div>
-          <figcaption>Ваш досвід. Переконливіші аргументи.</figcaption>
-        </figure>
+        <p class="muted" style="margin-top:16px;font-size:.85rem">6 уроків · готові запити для ChatGPT і Claude · 12 місяців доступу</p>
       </div>
     </div>
   </section>
@@ -238,12 +224,12 @@
     <div class="container">
       <div class="section-head">
         <span class="eyebrow">Ціна</span>
-        <h2 class="h-section">Один платіж. Доступ до всього курсу.</h2>
+        <h2 class="h-section">А скільки вам коштує ще один місяць пошуку роботи?</h2>
+        <p class="lead">Почніть сьогодні. Інструменти курсу працюють на кожну наступну вакансію протягом року.</p>
       </div>
       <div class="card" style="max-width:560px">
         <div class="prod-price" style="margin-top:0">575 грн</div>
-        <p class="muted" style="font-size:.95rem;margin-top:10px">6 відеоуроків, готові запити до ШІ, робочий зошит, шаблони, трекер і демо-кейс.</p>
-        <p class="muted" style="font-size:.95rem;margin-top:10px">Доступ на 12 місяців. Навчайтеся у власному темпі та повертайтеся до матеріалів під час пошуку.</p>
+        <p class="muted" style="font-size:.95rem;margin-top:10px">Один платіж. Жодних підписок.</p>
         <label class="buy-field" for="buyEmail" style="display:block;margin-top:16px">
           <span style="display:block;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--text-muted-dark);margin-bottom:8px">Пошта для доступу до курсу</span>
           <input class="buy-input" id="buyEmail" name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" />
@@ -258,7 +244,7 @@
              (api/checkout.js) лише коли env SALE_OPEN=1. Щоб швидко закрити продаж —
              поверни data-sale="closed" або прибери SALE_OPEN у Vercel. -->
         <button class="btn btn-primary btn-lg" id="buyBtn" data-sale="open" style="margin-top:16px;width:100%;justify-content:center" disabled aria-disabled="true">Отримати доступ · 575 грн</button>
-        <p class="muted" style="font-size:.88rem;margin-top:14px">Після оплати отримаєте лист із персональним посиланням для входу. Без підписки та регулярних списань.</p>
+        <p class="muted" style="font-size:.88rem;margin-top:14px">Після оплати отримаєте лист із персональним посиланням для входу.</p>
         <p class="muted" style="font-size:.78rem;margin-top:12px"><a href="/lab/prodavets">Інформація про продавця</a> · <a href="/lab/oferta">Оферта</a> · <a href="/lab/povernennia">Повернення коштів</a></p>
       </div>
 
