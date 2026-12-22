@@ -12,6 +12,7 @@
 // It reads order records written by the payment webhook (order:{oid} = JSON).
 import crypto from "crypto";
 import { redis } from "../lib/store.js";
+import { LOGIN_TRACKING_SINCE } from "../lib/orders.js";
 
 async function readBody(req) {
   if (req.body && typeof req.body === "object") return req.body;
@@ -114,5 +115,11 @@ export default async function handler(req, res) {
   orders.sort((a, b) => (b.paid_at || 0) - (a.paid_at || 0));
 
   const total = orders.reduce((s, o) => s + (Number(o.amount) || 0), 0);
-  res.status(200).json({ ok: true, count: orders.length, total, orders });
+  res.status(200).json({
+    ok: true,
+    count: orders.length,
+    total,
+    tracking_since: LOGIN_TRACKING_SINCE,
+    orders,
+  });
 }

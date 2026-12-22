@@ -14,6 +14,7 @@
 import { redis } from "../lib/store.js";
 import { signToken } from "../lib/token.js";
 import { sendAccessReminderEmail } from "../lib/email.js";
+import { LOGIN_TRACKING_SINCE } from "../lib/orders.js";
 
 const SITE_URL = () => process.env.SITE_URL || "https://www.linkpeople.agency";
 const DAY = 24 * 3600;
@@ -77,7 +78,8 @@ export default async function handler(req, res) {
       scanned++;
 
       if (o.status !== "paid") continue;
-      if (!o.paid_at || now - o.paid_at < DAY) continue; // younger than 24h
+      if (!o.paid_at || o.paid_at < LOGIN_TRACKING_SINCE) continue; // predates login tracking — we can't tell if they already entered
+      if (now - o.paid_at < DAY) continue; // younger than 24h
       if (o.expires_at && o.expires_at <= now) continue; // access already ended
       if (!o.email) continue;
 
