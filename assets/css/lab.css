@@ -578,6 +578,21 @@ main .file-actions .btn { white-space: nowrap; }
 .stage-card .sc-now .sc-tag { color: var(--accent); }
 .stage-card .sc-now p { font-weight: 500; }
 
+/* A1 — price block: offer on the left, the actual buy card on the right.
+   Two columns on wide screens, one stacked column on phones. The button is
+   width:100% + box-sizing:border-box so it can never overflow the viewport. */
+.buy-grid { display: grid; gap: clamp(24px, 4vw, 48px); align-items: start; }
+@media (min-width: 860px) {
+  .buy-grid { grid-template-columns: 1fr minmax(380px, 460px); align-items: center; }
+}
+.buy-left .h-section { margin-top: 10px; }
+.buy-card { max-width: 480px; }
+@media (max-width: 859px) { .buy-card { max-width: 560px; } }
+.buy-price { font-family: var(--font-serif); font-size: clamp(2.9rem, 7vw, 3.5rem); line-height: 1; color: var(--text-dark); }
+.buy-sub { margin: 10px 0 0; font-weight: 600; color: var(--text-dark); }
+.buy-label { display: block; font-size: .74rem; letter-spacing: .12em; text-transform: uppercase; color: var(--text-dark); font-weight: 600; margin-bottom: 8px; }
+#buyBtn { box-sizing: border-box; max-width: 100%; }
+
 /* job-search-os hero: text + real course preview */
 .lab-hero.jsos-hero { padding-block: clamp(52px,7vw,92px) clamp(30px,4vw,54px); }
 .jsos-hero-grid { display: grid; gap: clamp(26px,4vw,52px); align-items: center; }
