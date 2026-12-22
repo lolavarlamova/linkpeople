@@ -93,6 +93,24 @@ export default async function handler(req, res) {
     }
   }
 
+  // Attach first-login and reminder markers so the page can show who has opened
+  // their access link and who was auto-nudged.
+  for (let i = 0; i < orders.length; i += 100) {
+    const chunk = orders.slice(i, i + 100);
+    let loginVals = [];
+    let remindVals = [];
+    try {
+      loginVals = (await redis(["MGET", ...chunk.map((o) => `login:${o.oid}`)])) || [];
+      remindVals = (await redis(["MGET", ...chunk.map((o) => `reminded:${o.oid}`)])) || [];
+    } catch (e) {
+      console.error("orders: marker mget error", e.message);
+    }
+    chunk.forEach((o, j) => {
+      o.first_login_at = loginVals[j] ? Number(loginVals[j]) : null;
+      o.reminded_at = remindVals[j] ? Number(remindVals[j]) : null;
+    });
+  }
+
   orders.sort((a, b) => (b.paid_at || 0) - (a.paid_at || 0));
 
   const total = orders.reduce((s, o) => s + (Number(o.amount) || 0), 0);

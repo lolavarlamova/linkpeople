@@ -81,6 +81,7 @@
             <th>Сума</th>
             <th>Оплачено</th>
             <th>Статус</th>
+            <th>Зайшов у курс</th>
             <th>Доступ до</th>
             <th>Повернення до</th>
           </tr>
@@ -89,7 +90,7 @@
       </table>
     </div>
     <p class="err" id="appErr"></p>
-    <p class="sub" style="margin-top:22px">Сума в гривнях. «Повернення до» — останній день 14-денного вікна повернення коштів.</p>
+    <p class="sub" style="margin-top:22px">Сума в гривнях. «Зайшов у курс» — коли людина вперше відкрила посилання для входу; «ще не заходив» означає, що оплата є, але входу ще не було (через добу система сама надішле нагадування). «Повернення до» — останній день 14-денного вікна повернення коштів.</p>
   </div>
 
 </div>
@@ -125,17 +126,26 @@
     stats.innerHTML = '<span>Замовлень: <b>' + list.length + '</b></span>' +
       '<span>Сума: <b>' + (Math.round((data.total || 0) * 100) / 100) + ' грн</b></span>';
     if (!list.length) {
-      rows.innerHTML = '<tr><td colspan="6" class="empty">Нічого не знайдено.</td></tr>';
+      rows.innerHTML = '<tr><td colspan="7" class="empty">Нічого не знайдено.</td></tr>';
       return;
     }
     rows.innerHTML = list.map(function (o) {
       var paid = o.status === 'paid';
       var refundOpen = o.refund_until && o.refund_until > now;
+      var loginCell;
+      if (o.first_login_at) {
+        loginCell = '<span class="pill paid">зайшов</span> ' + fmtDate(o.first_login_at);
+      } else if (o.reminded_at) {
+        loginCell = '<span class="pill refund-closed">ще ні · нагадали</span>';
+      } else {
+        loginCell = '<span class="pill other">ще не заходив</span>';
+      }
       return '<tr>' +
         '<td class="email">' + esc(o.email) + '</td>' +
         '<td class="amt">' + (o.amount != null ? esc(o.amount) + ' ' + esc(o.currency || 'UAH') : '—') + '</td>' +
         '<td>' + fmtDate(o.paid_at) + '</td>' +
         '<td><span class="pill ' + (paid ? 'paid' : 'other') + '">' + esc(o.status || '—') + '</span></td>' +
+        '<td>' + loginCell + '</td>' +
         '<td>' + fmtDay(o.expires_at) + '</td>' +
         '<td>' + fmtDay(o.refund_until) + ' <span class="pill ' + (refundOpen ? 'refund-open' : 'refund-closed') + '">' + (refundOpen ? 'відкрите' : 'закрите') + '</span></td>' +
         '</tr>';

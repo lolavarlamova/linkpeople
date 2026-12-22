@@ -57,6 +57,17 @@ export default async function handler(req, res) {
     }
   }
 
+  // Record the FIRST successful entry for this order, so the owner's orders page
+  // can show who has actually opened their link and the 24h reminder knows whom to
+  // skip. NX = write once (keep the earliest time); best-effort, never blocks login.
+  if (payload.oid) {
+    try {
+      await redis(["SET", `login:${payload.oid}`, String(now), "EX", ttl, "NX"]);
+    } catch (e) {
+      console.error("enter login-marker error:", e.message);
+    }
+  }
+
   // Mint a session cookie token (distinct from the login token).
   const sessionToken = signToken(
     { email: payload.email, oid: payload.oid, typ: "session" },
