@@ -60,20 +60,26 @@
   function injectCSS() {
     if (document.getElementById('lp-consent-css')) return;
     var css = ''
-      + '.lp-consent{position:fixed;z-index:9999;left:16px;right:16px;bottom:16px;max-width:560px;'
-      + 'background:#23362b;color:#f0ece2;border:1px solid rgba(244,238,226,.16);border-radius:14px;'
-      + 'padding:20px 22px;box-shadow:0 18px 50px rgba(0,0,0,.45);font-size:.9rem;line-height:1.6;'
-      + 'opacity:0;transform:translateY(12px);transition:opacity .25s ease,transform .25s ease}'
-      + '.lp-consent.is-in{opacity:1;transform:translateY(0)}'
-      + '.lp-consent p{margin:0 0 14px}'
+      /* Full-width bar pinned to the bottom edge, one line of text, both choices
+         as equally solid buttons. Sits below page content; the buy button is in the
+         header and mid-page, so this never covers it. */
+      + '.lp-consent{position:fixed;z-index:9999;left:0;right:0;bottom:0;'
+      + 'background:#23362b;color:#f0ece2;border-top:1px solid rgba(244,238,226,.18);'
+      + 'box-shadow:0 -12px 44px rgba(0,0,0,.4);'
+      + 'transform:translateY(100%);transition:transform .28s ease}'
+      + '.lp-consent.is-in{transform:translateY(0)}'
+      + '.lp-consent-inner{max-width:1120px;margin:0 auto;padding:14px 22px;'
+      + 'display:flex;align-items:center;justify-content:space-between;gap:14px 22px;flex-wrap:wrap}'
+      + '.lp-consent p{margin:0;font-size:.9rem;line-height:1.5;flex:1 1 340px;min-width:0}'
       + '.lp-consent a{color:#cfe8a0;text-decoration:underline;text-underline-offset:3px}'
-      + '.lp-consent-row{display:flex;gap:10px;flex-wrap:wrap}'
-      + '.lp-consent button{font:inherit;cursor:pointer;border-radius:999px;padding:10px 20px;border:1px solid transparent;transition:opacity .2s ease}'
-      + '.lp-consent button:hover{opacity:.85}'
-      + '.lp-consent .lp-yes{background:#beff27;color:#22382b;font-weight:600}'
-      + '.lp-consent .lp-no{background:transparent;color:#e7edf3;border-color:rgba(255,255,255,.26)}'
-      + '@media (min-width:640px){.lp-consent{left:24px;right:auto;bottom:24px}}'
-      + '@media (max-width:639px){.lp-consent{left:0;right:0;bottom:0;border-radius:14px 14px 0 0;padding:13px 16px 14px;font-size:.8rem;line-height:1.45}.lp-consent p{margin:0 0 9px}.lp-consent button{padding:8px 16px}}'
+      + '.lp-consent-row{display:flex;gap:12px;flex:0 0 auto}'
+      + '.lp-consent button{font:inherit;font-weight:600;cursor:pointer;border-radius:999px;padding:11px 26px;border:1px solid transparent;transition:opacity .2s ease}'
+      + '.lp-consent button:hover{opacity:.88}'
+      + '.lp-consent .lp-yes{background:#beff27;color:#22382b}'
+      + '.lp-consent .lp-no{background:#f0ece2;color:#22382b}'
+      + '@media (max-width:639px){.lp-consent-inner{padding:12px 16px;gap:10px}'
+      + '.lp-consent p{flex-basis:100%;font-size:.82rem;line-height:1.45}'
+      + '.lp-consent-row{width:100%;gap:10px}.lp-consent-row button{flex:1 1 0;padding:11px 14px}}'
       + '@media (prefers-reduced-motion:reduce){.lp-consent{transition:none}}';
     var s = document.createElement('style');
     s.id = 'lp-consent-css';
@@ -91,11 +97,12 @@
     box.setAttribute('aria-live', 'polite');
     box.setAttribute('aria-label', 'Згода на рекламні cookies');
     box.innerHTML = ''
-      + '<p>Для оцінки реклами ми можемо використовувати Meta Pixel. Без вашої згоди він не завантажується. '
-      + 'Сторінки працюють однаково в обох випадках. Деталі — у <a href="/lab/privacy">Політиці приватності</a>.</p>'
+      + '<div class="lp-consent-inner">'
+      + '<p>Ми використовуємо Meta Pixel для оцінки реклами — тільки за вашою згодою. Деталі — у <a href="/lab/privacy">Політиці приватності</a>.</p>'
       + '<div class="lp-consent-row">'
       + '<button type="button" class="lp-yes">Прийняти</button>'
       + '<button type="button" class="lp-no">Відхилити</button>'
+      + '</div>'
       + '</div>';
     document.body.appendChild(box);
     requestAnimationFrame(function () { box.classList.add('is-in'); });

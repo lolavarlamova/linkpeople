@@ -549,6 +549,34 @@ main .file-actions .btn { white-space: nowrap; }
 }
 @media (max-width: 739px) { .lp-author-photo { width: 172px; } }
 .lp-author-body .lp-author-sub + p { margin-top: 16px; }
+/* author block can now sit on a light section too */
+.theme-light .lp-author-name,
+.theme-light .lp-author .lp-author-years { color: var(--text-dark); }
+.theme-light .lp-author p,
+.theme-light .lp-author-sub,
+.theme-light .lp-author p:last-child { color: var(--text-muted-light); }
+.theme-light .lp-author-role { color: var(--accent-ink); }
+/* collage caption when the materials shot sits on a dark section */
+.theme-dark .materials-shot figcaption { color: var(--text-muted-dark); }
+
+/* C3 — three before/after "stage" cards (resume / interview / salary).
+   Theme-agnostic: text colour is inherited from the .card, only tags/borders
+   use the accent + stop colours, so it works on light or dark sections. */
+.stage-cards { margin-top: 26px; }
+.stage-card { display: flex; flex-direction: column; gap: 13px; }
+.stage-card .sc-label { font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; font-weight: 600; color: var(--accent); }
+.stage-card .sc-q { margin: 0; font-size: .92rem; line-height: 1.55; }
+.stage-card .sc-q b { font-weight: 600; }
+.stage-card .sc-ba { border-left: 3px solid var(--border-dark); padding: 2px 0 2px 13px; }
+.theme-light .stage-card .sc-ba { border-left-color: var(--border-light); }
+.stage-card .sc-ba .sc-tag { display: block; font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; font-weight: 600; margin-bottom: 4px; }
+.stage-card .sc-ba p { margin: 0; font-size: .95rem; line-height: 1.5; }
+.stage-card .sc-was { border-left-color: var(--lab-stop); }
+.stage-card .sc-was .sc-tag { color: var(--lab-stop); }
+.stage-card .sc-was p { opacity: .82; }
+.stage-card .sc-now { border-left-color: var(--accent); }
+.stage-card .sc-now .sc-tag { color: var(--accent); }
+.stage-card .sc-now p { font-weight: 500; }
 
 /* job-search-os hero: text + real course preview */
 .lab-hero.jsos-hero { padding-block: clamp(52px,7vw,92px) clamp(30px,4vw,54px); }

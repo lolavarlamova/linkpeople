@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Замовлення · LinkPeople Lab</title>
+<meta name="robots" content="noindex, nofollow" />
+<meta name="theme-color" content="#1b2820" />
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+<style>
+  :root { --bg:#1b2820; --panel:#23362b; --line:rgba(240,236,226,.14); --ink:#f0ece2; --muted:#9fb0a4; --accent:#beff27; --go:#8fd14f; --stop:#e0897b; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; -webkit-font-smoothing:antialiased; }
+  .wrap { max-width:1140px; margin:0 auto; padding:32px 20px 80px; }
+  h1 { font-size:1.4rem; margin:0 0 4px; }
+  .sub { color:var(--muted); font-size:.9rem; margin:0 0 26px; }
+  .gate { max-width:360px; margin:60px auto; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:26px; }
+  .gate h1 { font-size:1.15rem; }
+  label { display:block; font-size:.78rem; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin:14px 0 6px; }
+  input { width:100%; padding:11px 13px; border-radius:10px; border:1px solid var(--line); background:#1a271f; color:var(--ink); font-size:1rem; }
+  input:focus { outline:2px solid var(--accent); outline-offset:1px; }
+  button { margin-top:16px; width:100%; padding:12px; border:0; border-radius:10px; background:var(--accent); color:#22382b; font-weight:700; font-size:1rem; cursor:pointer; }
+  button.ghost { width:auto; margin:0; background:transparent; color:var(--ink); border:1px solid var(--line); font-weight:600; padding:9px 16px; }
+  .err { color:var(--stop); font-size:.9rem; margin-top:10px; min-height:1em; }
+  .toolbar { display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end; margin-bottom:18px; }
+  .toolbar .fld { flex:1 1 240px; }
+  .toolbar label { margin-top:0; }
+  .stats { display:flex; gap:22px; flex-wrap:wrap; margin:0 0 18px; color:var(--muted); font-size:.9rem; }
+  .stats b { color:var(--ink); font-size:1.05rem; }
+  .tablewrap { overflow-x:auto; border:1px solid var(--line); border-radius:12px; }
+  table { width:100%; border-collapse:collapse; font-size:.9rem; min-width:860px; }
+  th, td { text-align:left; padding:11px 14px; border-bottom:1px solid var(--line); white-space:nowrap; }
+  th { color:var(--muted); font-weight:600; font-size:.74rem; letter-spacing:.06em; text-transform:uppercase; background:#1e2e24; position:sticky; top:0; }
+  tr:last-child td { border-bottom:0; }
+  td.email { white-space:normal; word-break:break-all; max-width:260px; }
+  .pill { display:inline-block; padding:2px 9px; border-radius:999px; font-size:.76rem; font-weight:600; }
+  .pill.paid { background:rgba(143,209,79,.16); color:var(--go); }
+  .pill.other { background:rgba(224,137,123,.16); color:var(--stop); }
+  .pill.refund-open { background:rgba(190,255,39,.16); color:var(--accent); }
+  .pill.refund-closed { background:rgba(159,176,164,.14); color:var(--muted); }
+  .amt { font-variant-numeric:tabular-nums; font-weight:600; }
+  .empty { padding:40px; text-align:center; color:var(--muted); }
+  .hidden { display:none; }
+  .muted { color:var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Gate -->
+  <div id="gate" class="gate">
+    <h1>Замовлення</h1>
+    <p class="sub" style="margin-bottom:0">Внутрішня сторінка. Введіть пароль.</p>
+    <label for="pw">Пароль</label>
+    <input id="pw" type="password" autocomplete="current-password" autofocus />
+    <button id="enter">Увійти</button>
+    <p class="err" id="gateErr"></p>
+  </div>
+
+  <!-- App -->
+  <div id="app" class="hidden">
+    <h1>Замовлення</h1>
+    <p class="sub">Оплачені замовлення курсу «Знайди роботу з ШІ». Новіші — вгорі.</p>
+
+    <div class="toolbar">
+      <div class="fld">
+        <label for="q">Пошук за поштою</label>
+        <input id="q" type="search" placeholder="повна пошта, напр. name@example.com" />
+      </div>
+      <button class="ghost" id="search">Знайти</button>
+      <button class="ghost" id="reset">Усі</button>
+      <button class="ghost" id="refresh">Оновити</button>
+    </div>
+
+    <div class="stats" id="stats"></div>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Пошта</th>
+            <th>Сума</th>
+            <th>Оплачено</th>
+            <th>Статус</th>
+            <th>Доступ до</th>
+            <th>Повернення до</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p class="err" id="appErr"></p>
+    <p class="sub" style="margin-top:22px">Сума в гривнях. «Повернення до» — останній день 14-денного вікна повернення коштів.</p>
+  </div>
+
+</div>
+
+<script>
+(function () {
+  var pw = "";               // kept only in memory for this tab, never stored
+  var gate = document.getElementById('gate');
+  var app = document.getElementById('app');
+  var pwInput = document.getElementById('pw');
+  var gateErr = document.getElementById('gateErr');
+  var appErr = document.getElementById('appErr');
+  var rows = document.getElementById('rows');
+  var stats = document.getElementById('stats');
+  var q = document.getElementById('q');
+
+  function fmtDate(sec) {
+    if (!sec) return '—';
+    try { return new Date(sec * 1000).toLocaleString('uk-UA', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' }); }
+    catch (e) { return new Date(sec * 1000).toISOString().slice(0,16).replace('T',' '); }
+  }
+  function fmtDay(sec) {
+    if (!sec) return '—';
+    try { return new Date(sec * 1000).toLocaleDateString('uk-UA', { day:'2-digit', month:'2-digit', year:'numeric' }); }
+    catch (e) { return new Date(sec * 1000).toISOString().slice(0,10); }
+  }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]; }); }
+
+  function render(data) {
+    appErr.textContent = '';
+    var list = (data && data.orders) || [];
+    var now = Math.floor(Date.now() / 1000);
+    stats.innerHTML = '<span>Замовлень: <b>' + list.length + '</b></span>' +
+      '<span>Сума: <b>' + (Math.round((data.total || 0) * 100) / 100) + ' грн</b></span>';
+    if (!list.length) {
+      rows.innerHTML = '<tr><td colspan="6" class="empty">Нічого не знайдено.</td></tr>';
+      return;
+    }
+    rows.innerHTML = list.map(function (o) {
+      var paid = o.status === 'paid';
+      var refundOpen = o.refund_until && o.refund_until > now;
+      return '<tr>' +
+        '<td class="email">' + esc(o.email) + '</td>' +
+        '<td class="amt">' + (o.amount != null ? esc(o.amount) + ' ' + esc(o.currency || 'UAH') : '—') + '</td>' +
+        '<td>' + fmtDate(o.paid_at) + '</td>' +
+        '<td><span class="pill ' + (paid ? 'paid' : 'other') + '">' + esc(o.status || '—') + '</span></td>' +
+        '<td>' + fmtDay(o.expires_at) + '</td>' +
+        '<td>' + fmtDay(o.refund_until) + ' <span class="pill ' + (refundOpen ? 'refund-open' : 'refund-closed') + '">' + (refundOpen ? 'відкрите' : 'закрите') + '</span></td>' +
+        '</tr>';
+    }).join('');
+  }
+
+  function load(email) {
+    appErr.textContent = '';
+    return fetch('/api/orders', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: pw, email: email || '' })
+    }).then(function (r) {
+      if (r.status === 401) { throw new Error('auth'); }
+      return r.json();
+    }).then(function (d) {
+      if (!d || !d.ok) throw new Error((d && d.error) || 'fail');
+      render(d);
+    });
+  }
+
+  function doEnter() {
+    gateErr.textContent = '';
+    pw = pwInput.value || '';
+    if (!pw) { gateErr.textContent = 'Введіть пароль.'; return; }
+    load('').then(function () {
+      gate.classList.add('hidden');
+      app.classList.remove('hidden');
+    }).catch(function (e) {
+      if (e.message === 'auth') gateErr.textContent = 'Невірний пароль.';
+      else if (e.message === 'not_configured') gateErr.textContent = 'Пароль не налаштовано на сервері (ORDERS_PASSWORD).';
+      else gateErr.textContent = 'Не вдалося завантажити. Спробуйте ще раз.';
+      pw = '';
+    });
+  }
+
+  document.getElementById('enter').addEventListener('click', doEnter);
+  pwInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') doEnter(); });
+  document.getElementById('search').addEventListener('click', function () { load((q.value || '').trim()).catch(onAppErr); });
+  q.addEventListener('keydown', function (e) { if (e.key === 'Enter') load((q.value || '').trim()).catch(onAppErr); });
+  document.getElementById('reset').addEventListener('click', function () { q.value = ''; load('').catch(onAppErr); });
+  document.getElementById('refresh').addEventListener('click', function () { load((q.value || '').trim()).catch(onAppErr); });
+
+  function onAppErr(e) {
+    if (e.message === 'auth') { app.classList.add('hidden'); gate.classList.remove('hidden'); gateErr.textContent = 'Сесію скинуто, увійдіть знову.'; }
+    else appErr.textContent = 'Помилка завантаження.';
+  }
+})();
+</script>
+</body>
+</html>
