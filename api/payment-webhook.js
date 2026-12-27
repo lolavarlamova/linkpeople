@@ -7,6 +7,8 @@ import { getProvider, activeProviderName } from "../lib/providers/index.js";
 import { buildOrder, saveOrderIfNew } from "../lib/orders.js";
 import { signToken } from "../lib/token.js";
 import { sendPurchaseEmail } from "../lib/email.js";
+import { sendCapiEvent } from "../lib/meta-capi.js";
+import { redis } from "../lib/store.js";
 
 export const config = { api: { bodyParser: false } };
 
@@ -78,6 +80,33 @@ export default async function handler(req, res) {
     } catch (e) {
       // The order is already saved; buyer can self-serve the link via /access.
       console.error("payment-webhook email error:", e.message);
+    }
+
+    // Server-side Purchase → Meta Conversions API. This is the authoritative Purchase
+    // signal: it fires on confirmed payment even if the buyer never returns to the
+    // thank-you page (the lost-tab / in-app-browser case the pixel misses). Runs once
+    // (guarded by isNew). De-duplicated against the browser pixel via event_id = oid.
+    // Only sent when the buyer granted ads consent at checkout (stored in pending).
+    try {
+      const praw = await redis(["GET", `pending:${order.oid}`]);
+      const p = praw ? JSON.parse(praw) : {};
+      if (p.consent === "granted") {
+        await sendCapiEvent({
+          name: "Purchase",
+          eventId: order.oid,
+          time: order.paid_at,
+          sourceUrl: `${SITE_URL()}/lab/job-search-os/dyakuiemo?order=${order.oid}`,
+          email: order.email,
+          value: order.amount,
+          currency: order.currency,
+          ip: p.ip,
+          ua: p.ua,
+          fbp: p.fbp,
+          fbc: p.fbc,
+        });
+      }
+    } catch (e) {
+      console.error("payment-webhook capi error:", e.message);
     }
   }
 

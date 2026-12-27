@@ -34,11 +34,49 @@
   /* --- Meta Pixel: вантажиться лише за згодою --- */
   var loaded = false;
   var pending = [];               // events queued before consent is decided
-  function fire(ev, params) {
-    if (window.fbq) { params ? window.fbq('track', ev, params) : window.fbq('track', ev); }
+
+  // Events we ALSO mirror server-side (POST /api/track) with the SAME event_id, so
+  // Meta de-duplicates browser↔server and Conversions-API coverage approaches ~100% of
+  // consented traffic (fixes the "ViewContent covered by CAPI" warning). Purchase is
+  // deliberately NOT here — it is sent only by the trusted mono webhook, never the browser.
+  var MIRROR = { PageView: 1, ViewContent: 1, InitiateCheckout: 1 };
+
+  function genId() {
+    try { if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); } catch (e) {}
+    return 'e' + Date.now() + '.' + Math.random().toString(16).slice(2);
   }
+
+  function fire(ev, params, id) {
+    if (!window.fbq) return;
+    if (id) window.fbq('track', ev, params || {}, { eventID: id });
+    else if (params) window.fbq('track', ev, params);
+    else window.fbq('track', ev);
+  }
+
+  // Send the same event server-side with the same event_id. keepalive so it survives
+  // the navigation right after InitiateCheckout (redirect to mono). The server reads
+  // fbp/fbc/ip/ua from the request; we pass fbclid so it can build fbc if needed.
+  function mirror(ev, id) {
+    try {
+      var fbclid = '';
+      try { fbclid = new URLSearchParams(location.search).get('fbclid') || ''; } catch (e) {}
+      fetch('/api/track', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        keepalive: true,
+        body: JSON.stringify({ en: ev, id: id, fbclid: fbclid, url: location.href })
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
+  function emit(ev, params, id) {
+    if (!ACTIVE_ID) return;         // off-prod: neither pixel nor server mirror
+    fire(ev, params, id);
+    if (MIRROR[ev]) mirror(ev, id);
+  }
+
   function flushPending() {
-    while (pending.length) { var q = pending.shift(); fire(q.e, q.p); }
+    while (pending.length) { var q = pending.shift(); emit(q.e, q.p, q.id); }
   }
   function loadPixel() {
     if (!ACTIVE_ID) return; // off-prod with no test dataset → never load the pixel
@@ -56,21 +94,24 @@
     }(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
     /* eslint-enable */
     window.fbq('init', ACTIVE_ID);
-    window.fbq('track', 'PageView');
+    emit('PageView', null, genId()); // PageView with a shared id, mirrored server-side
     flushPending();
   }
 
   /* --- Публічний трекер подій. Події йдуть ТІЛЬКИ після згоди.
      Приклади:
-       lpTrack('ViewContent')                         // відкрито блок курсу на /lab
-       lpTrack('InitiateCheckout')                    // натиснуто кнопку оплати
-       lpTrack('Purchase', {value:575, currency:'UAH'}) // сторінка подяки
+       lpTrack('ViewContent')                              // відкрито блок курсу на /lab
+       lpTrack('InitiateCheckout')                         // натиснуто кнопку оплати
+       lpTrack('Purchase', {value:575, currency:'UAH'}, {eventID: oid}) // сторінка подяки
+     Кожна подія отримує event_id (свій або переданий через opts.eventID), що дублюється
+     і в браузерний піксель, і в серверну подію — для дедуплікації в Meta.
      Без згоди — подія чекає в черзі; якщо відмовлено — не надсилається. */
-  window.lpTrack = function (ev, params) {
+  window.lpTrack = function (ev, params, opts) {
     var v = get();
-    if (v === 'granted') { loadPixel(); fire(ev, params); }
+    var id = (opts && opts.eventID) || genId();
+    if (v === 'granted') { loadPixel(); emit(ev, params, id); }
     else if (v === 'denied') { /* без згоди не трекаємо */ }
-    else { pending.push({ e: ev, p: params }); } // спливе після «Прийняти»
+    else { pending.push({ e: ev, p: params, id: id }); } // спливе після «Прийняти»
   };
 
   /* --- Стилі банера --- */

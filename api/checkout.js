@@ -17,6 +17,7 @@
 // owner opens the sale (after a sandbox/real test), every call is refused.
 import crypto from "crypto";
 import { redis } from "../lib/store.js";
+import { attrFromRequest } from "../lib/meta-capi.js";
 
 const SITE_URL = () => process.env.SITE_URL || "https://www.linkpeople.agency";
 const MONO_API = "https://api.monobank.ua";
@@ -32,12 +33,12 @@ async function readRaw(req) {
   return Buffer.concat(chunks).toString("utf8");
 }
 
-async function readEmail(req) {
-  if (req.body && typeof req.body === "object") return req.body.email;
+async function readBody(req) {
+  if (req.body && typeof req.body === "object") return req.body;
   try {
-    return JSON.parse((await readRaw(req)) || "{}").email;
+    return JSON.parse((await readRaw(req)) || "{}");
   } catch (e) {
-    return "";
+    return {};
   }
 }
 
@@ -61,11 +62,18 @@ export default async function handler(req, res) {
     return;
   }
 
-  const email = String((await readEmail(req)) || "").trim().toLowerCase();
+  const bodyIn = await readBody(req);
+  const email = String(bodyIn.email || "").trim().toLowerCase();
   if (!EMAIL_RE.test(email)) {
     res.status(400).json({ ok: false, error: "email" });
     return;
   }
+
+  // Capture the buyer's ad-attribution + ads-consent NOW, from THIS (buyer's) request.
+  // The mono webhook comes from mono's servers and carries none of this, so we stash it
+  // in pending:{oid} for the webhook to use when it sends the server-side Purchase.
+  const attr = attrFromRequest(req, { fbclid: bodyIn.fbclid });
+  const adsConsent = String(bodyIn.consent || ""); // 'granted' | 'denied' | ''
 
   const oid = crypto.randomBytes(16).toString("hex"); // random, unguessable order id
   const redirectUrl = `${SITE_URL()}/lab/job-search-os/dyakuiemo?order=${oid}`;
@@ -101,7 +109,21 @@ export default async function handler(req, res) {
   // Stash the email so the (email-less) webhook can deliver the login link.
   // Keyed by BOTH reference (oid) and invoiceId for robustness.
   try {
-    await redis(["SET", `pending:${oid}`, JSON.stringify({ email, invoiceId: data.invoiceId }), "EX", PENDING_TTL]);
+    await redis([
+      "SET",
+      `pending:${oid}`,
+      JSON.stringify({
+        email,
+        invoiceId: data.invoiceId,
+        consent: adsConsent,
+        fbp: attr.fbp,
+        fbc: attr.fbc,
+        ip: attr.ip,
+        ua: attr.ua,
+      }),
+      "EX",
+      PENDING_TTL,
+    ]);
     await redis(["SET", `inv:${data.invoiceId}`, oid, "EX", PENDING_TTL]);
   } catch (e) {
     console.error("checkout: store pending error", e.message);

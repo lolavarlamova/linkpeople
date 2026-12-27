@@ -181,7 +181,9 @@
       var fired = false;
       try { fired = localStorage.getItem(key) === '1'; } catch (e) {}
       if (!fired && window.lpTrack) {
-        window.lpTrack('Purchase', { value: 575, currency: 'UAH' });
+        // eventID = order id: the SAME id the server sends from the mono webhook, so
+        // Meta de-duplicates the browser Purchase and the server Purchase into one.
+        window.lpTrack('Purchase', { value: 575, currency: 'UAH' }, { eventID: order });
         try { localStorage.setItem(key, '1'); } catch (e) {}
       }
     } catch (e) {}

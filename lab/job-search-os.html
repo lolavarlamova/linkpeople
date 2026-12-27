@@ -279,10 +279,17 @@
       var label = btn.textContent;
       btn.disabled = true;
       btn.textContent = 'Готуємо оплату…';
+      /* Передаємо fbclid і статус рекламної згоди, щоб сервер міг коректно
+         атрибутувати серверну подію Purchase (fbp/fbc їдуть як cookie автоматично).
+         Серверний Purchase надсилається лише якщо тут consent === 'granted'. */
+      var fbclid = '';
+      try { fbclid = new URLSearchParams(location.search).get('fbclid') || ''; } catch (e) {}
+      var adsConsent = '';
+      try { adsConsent = localStorage.getItem('lp_ads_consent_v1') || ''; } catch (e) {}
       fetch('/api/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: (email.value || '').trim() })
+        body: JSON.stringify({ email: (email.value || '').trim(), fbclid: fbclid, consent: adsConsent })
       }).then(function (r) { return r.json().catch(function () { return {}; }); })
         .then(function (d) {
           if (d && d.ok && d.url) { window.location.href = d.url; return; }
