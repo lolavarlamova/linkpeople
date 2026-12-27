@@ -5,7 +5,23 @@
 (function () {
   'use strict';
 
+  // Production dataset. Used ONLY on the live domain(s) listed below, so events
+  // from preview deploys (*.vercel.app), localhost or file:// never reach the real
+  // analytics. Non-prod → a separate TEST dataset if one is set, otherwise disabled.
   var PIXEL_ID = '2378903276241346';
+  // Optional SEPARATE test dataset. Leave '' to fully DISABLE the pixel off-prod.
+  // To route dev/preview events to a test dataset, create one in Meta Events
+  // Manager and paste its pixel id here — prod traffic keeps using PIXEL_ID.
+  var TEST_PIXEL_ID = '';
+  // Hosts that count as production. Everything else is treated as non-prod.
+  var PROD_HOSTS = ['www.linkpeople.agency', 'linkpeople.agency'];
+  function activePixelId() {
+    try {
+      if (PROD_HOSTS.indexOf(location.hostname) !== -1) return PIXEL_ID;
+    } catch (e) {}
+    return TEST_PIXEL_ID || null; // non-prod: test dataset if set, else disabled
+  }
+  var ACTIVE_ID = activePixelId();
   var KEY = 'lp_ads_consent_v1';
 
   function get() {
@@ -25,6 +41,7 @@
     while (pending.length) { var q = pending.shift(); fire(q.e, q.p); }
   }
   function loadPixel() {
+    if (!ACTIVE_ID) return; // off-prod with no test dataset → never load the pixel
     if (loaded || window.fbq) { flushPending(); return; }
     loaded = true;
     /* eslint-disable */
@@ -38,7 +55,7 @@
       s.parentNode.insertBefore(t, s);
     }(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
     /* eslint-enable */
-    window.fbq('init', PIXEL_ID);
+    window.fbq('init', ACTIVE_ID);
     window.fbq('track', 'PageView');
     flushPending();
   }
