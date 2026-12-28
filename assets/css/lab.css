@@ -685,6 +685,10 @@ main .file-actions .btn { white-space: nowrap; }
 @media (min-width: 600px) { .value-list { grid-template-columns: 1fr 1fr; column-gap: 32px; } }
 .value-total { margin-top: 20px; font-weight: 600; font-size: 1.05rem; }
 
+/* Hero kicker «За гроші, на які заслуговуєш.» — larger + higher contrast on the
+   dark hero so the money line reads as a promise, not a caption (28.12 polish). */
+.jsos-hero .lab-kicker { font-size: clamp(1.45rem,2.3vw,1.95rem); color: var(--text-light); opacity: .96; margin-top: 10px; }
+
 /* compact Lab footer (sales page only) */
 .lab-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 16px 40px; border-top: 1px solid var(--border-dark); padding-top: 26px; }
 .lab-foot-brand { display: flex; flex-direction: column; gap: 6px; }
