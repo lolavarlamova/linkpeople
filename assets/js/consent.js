@@ -35,12 +35,13 @@
   var loaded = false;
   var pending = [];               // events queued before consent is decided
 
-  // Events we ALSO mirror server-side (POST /api/track) with the SAME event_id, so
-  // Meta de-duplicates browser↔server and Conversions-API coverage approaches ~100% of
-  // consented traffic (fixes the "ViewContent covered by CAPI" warning). Purchase is
-  // deliberately NOT here — it is sent only by the trusted mono webhook, never the browser.
-  var MIRROR = { PageView: 1, ViewContent: 1, InitiateCheckout: 1 };
-
+  // Every event gets an event_id that is passed to the pixel ({eventID}). For Purchase
+  // the SAME id (= order id) is also sent server-side by the mono webhook, so Meta
+  // de-duplicates the browser Purchase and the authoritative server Purchase. The other
+  // browser events (PageView, ViewContent, InitiateCheckout) are forwarded to the server
+  // by Meta's own "Conversions API с Meta" integration, so we do NOT re-send them here
+  // (that would double-count). The shared event_id also lets Meta dedup its own forward
+  // against the browser pixel.
   function genId() {
     try { if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); } catch (e) {}
     return 'e' + Date.now() + '.' + Math.random().toString(16).slice(2);
@@ -53,26 +54,9 @@
     else window.fbq('track', ev);
   }
 
-  // Send the same event server-side with the same event_id. keepalive so it survives
-  // the navigation right after InitiateCheckout (redirect to mono). The server reads
-  // fbp/fbc/ip/ua from the request; we pass fbclid so it can build fbc if needed.
-  function mirror(ev, id) {
-    try {
-      var fbclid = '';
-      try { fbclid = new URLSearchParams(location.search).get('fbclid') || ''; } catch (e) {}
-      fetch('/api/track', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        keepalive: true,
-        body: JSON.stringify({ en: ev, id: id, fbclid: fbclid, url: location.href })
-      }).catch(function () {});
-    } catch (e) {}
-  }
-
   function emit(ev, params, id) {
-    if (!ACTIVE_ID) return;         // off-prod: neither pixel nor server mirror
+    if (!ACTIVE_ID) return; // off-prod: no pixel
     fire(ev, params, id);
-    if (MIRROR[ev]) mirror(ev, id);
   }
 
   function flushPending() {
@@ -94,7 +78,7 @@
     }(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
     /* eslint-enable */
     window.fbq('init', ACTIVE_ID);
-    emit('PageView', null, genId()); // PageView with a shared id, mirrored server-side
+    emit('PageView', null, genId()); // PageView with an event_id (Meta's own CAPI forwards it)
     flushPending();
   }
 
