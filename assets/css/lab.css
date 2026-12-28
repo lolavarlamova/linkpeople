@@ -688,6 +688,16 @@ main .file-actions .btn { white-space: nowrap; }
 /* Hero kicker «За гроші, на які заслуговуєш.» — larger + higher contrast on the
    dark hero so the money line reads as a promise, not a caption (28.12 polish). */
 .jsos-hero .lab-kicker { font-size: clamp(1.45rem,2.3vw,1.95rem); color: var(--text-light); opacity: .96; margin-top: 10px; }
+.jsos-hero .lead { color: var(--text-light); opacity: .92; }
+.jsos-hero-copy > p[style*="font-weight:600"] { color: var(--text-light); }
+/* Brand lime marker (as in the Instagram carousels) — highlights the key spec
+   line of the hero; box-decoration-break keeps the highlight across wraps. */
+.hl-lime {
+  background: var(--accent-pop); color: #1d2a16; font-weight: 600;
+  padding: 2px 9px; border-radius: 3px 8px 5px 7px; line-height: 1.9;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+.hero-meta { font-size: .9rem; }
 
 /* compact Lab footer (sales page only) */
 .lab-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 16px 40px; border-top: 1px solid var(--border-dark); padding-top: 26px; }
