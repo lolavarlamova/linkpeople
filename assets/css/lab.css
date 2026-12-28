@@ -677,6 +677,14 @@ main .file-actions .btn { white-space: nowrap; }
   .ja-hl::after { transform: scaleX(1) !important; animation: none !important; }
 }
 
+/* ===== Repositioning «готова система» (28.12) ==============================
+   Value block "Що ти отримуєш за 575 грн" — a two-column deliverables list
+   with the materials shot below. Reuses .tick-list; .value-list just turns it
+   into two columns on wider screens. */
+.value-list { gap: 13px; }
+@media (min-width: 600px) { .value-list { grid-template-columns: 1fr 1fr; column-gap: 32px; } }
+.value-total { margin-top: 20px; font-weight: 600; font-size: 1.05rem; }
+
 /* compact Lab footer (sales page only) */
 .lab-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 16px 40px; border-top: 1px solid var(--border-dark); padding-top: 26px; }
 .lab-foot-brand { display: flex; flex-direction: column; gap: 6px; }
