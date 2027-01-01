@@ -39,6 +39,11 @@
   .pill.refund-open { background:rgba(190,255,39,.16); color:var(--accent); }
   .pill.refund-closed { background:rgba(159,176,164,.14); color:var(--muted); }
   .amt { font-variant-numeric:tabular-nums; font-weight:600; }
+  .rowbtn { padding:5px 9px; font-size:.78rem; border-radius:8px; border:1px solid var(--line); background:transparent; color:var(--ink); cursor:pointer; font-weight:600; white-space:nowrap; }
+  .rowbtn + .rowbtn { margin-left:6px; }
+  .rowbtn:hover { border-color:var(--accent); }
+  .rowbtn:disabled { opacity:.6; cursor:default; }
+  .rowbtn.ok { color:var(--go); border-color:var(--go); }
   .empty { padding:40px; text-align:center; color:var(--muted); }
   .hidden { display:none; }
   .muted { color:var(--muted); }
@@ -84,6 +89,7 @@
             <th>Зайшов у курс</th>
             <th>Доступ до</th>
             <th>Повернення до</th>
+            <th>Доступ</th>
           </tr>
         </thead>
         <tbody id="rows"></tbody>
@@ -126,7 +132,7 @@
     stats.innerHTML = '<span>Замовлень: <b>' + list.length + '</b></span>' +
       '<span>Сума: <b>' + (Math.round((data.total || 0) * 100) / 100) + ' грн</b></span>';
     if (!list.length) {
-      rows.innerHTML = '<tr><td colspan="7" class="empty">Нічого не знайдено.</td></tr>';
+      rows.innerHTML = '<tr><td colspan="8" class="empty">Нічого не знайдено.</td></tr>';
       return;
     }
     rows.innerHTML = list.map(function (o) {
@@ -150,6 +156,10 @@
         '<td>' + loginCell + '</td>' +
         '<td>' + fmtDay(o.expires_at) + '</td>' +
         '<td>' + fmtDay(o.refund_until) + ' <span class="pill ' + (refundOpen ? 'refund-open' : 'refund-closed') + '">' + (refundOpen ? 'відкрите' : 'закрите') + '</span></td>' +
+        '<td>' + (o.oid
+          ? '<button class="rowbtn act-copy" data-oid="' + esc(o.oid) + '">Скопіювати посилання</button>' +
+            '<button class="rowbtn act-mail" data-oid="' + esc(o.oid) + '">На іншу пошту</button>'
+          : '<span class="muted">—</span>') + '</td>' +
         '</tr>';
     }).join('');
   }
@@ -190,6 +200,76 @@
   q.addEventListener('keydown', function (e) { if (e.key === 'Enter') load((q.value || '').trim()).catch(onAppErr); });
   document.getElementById('reset').addEventListener('click', function () { q.value = ''; load('').catch(onAppErr); });
   document.getElementById('refresh').addEventListener('click', function () { load((q.value || '').trim()).catch(onAppErr); });
+
+  // Access link: copy a buyer's personal login link, or re-send it to another
+  // address (for bounced mailboxes like i.ua / ukr.net). Server-gated by the same
+  // password; the raw link is only minted after auth.
+  function adminLink(oid, to) {
+    return fetch('/api/admin-link', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: pw, oid: oid, to: to || '' })
+    }).then(function (r) {
+      if (r.status === 401) throw new Error('auth');
+      return r.json();
+    }).then(function (d) {
+      if (!d || !d.ok) throw new Error((d && d.error) || 'fail');
+      return d;
+    });
+  }
+
+  function copyText(t) {
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t);
+    return new Promise(function (resolve, reject) {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.focus(); ta.select();
+        document.execCommand('copy'); document.body.removeChild(ta); resolve();
+      } catch (e) { reject(e); }
+    });
+  }
+
+  function flash(btn, orig, text, ok) {
+    btn.textContent = text; if (ok) btn.classList.add('ok');
+    setTimeout(function () { btn.textContent = orig; btn.classList.remove('ok'); btn.disabled = false; }, 2600);
+  }
+  function onBtnErr(btn, orig, err) {
+    btn.disabled = false; btn.textContent = orig;
+    if (err && err.message === 'auth') { app.classList.add('hidden'); gate.classList.remove('hidden'); gateErr.textContent = 'Сесію скинуто, увійдіть знову.'; }
+    else if (err && err.message === 'inactive') { alert('Доступ за цим замовленням неактивний.'); }
+    else { alert('Не вдалося. Спробуйте ще раз.'); }
+  }
+
+  rows.addEventListener('click', function (e) {
+    var btn = e.target && e.target.closest ? e.target.closest('button.rowbtn') : null;
+    if (!btn) return;
+    var oid = btn.getAttribute('data-oid');
+    if (!oid) return;
+    var orig = btn.textContent;
+
+    if (btn.classList.contains('act-copy')) {
+      btn.disabled = true; btn.textContent = '…';
+      adminLink(oid, '').then(function (d) {
+        copyText(d.url).then(function () {
+          flash(btn, orig, 'Скопійовано ✓', true);
+        }).catch(function () {
+          btn.disabled = false; btn.textContent = orig;
+          window.prompt('Скопіюйте посилання для входу:', d.url);
+        });
+      }).catch(function (err) { onBtnErr(btn, orig, err); });
+
+    } else if (btn.classList.contains('act-mail')) {
+      var to = window.prompt('Надіслати посилання для входу на іншу пошту (напр. Gmail):');
+      if (to == null) return;
+      to = to.trim(); if (!to) return;
+      btn.disabled = true; btn.textContent = '…';
+      adminLink(oid, to).then(function (d) {
+        if (d.sent) flash(btn, orig, 'Надіслано ✓', true);
+        else { btn.disabled = false; btn.textContent = orig; alert('Не вдалося надіслати на цю пошту.'); }
+      }).catch(function (err) { onBtnErr(btn, orig, err); });
+    }
+  });
 
   function onAppErr(e) {
     if (e.message === 'auth') { app.classList.add('hidden'); gate.classList.remove('hidden'); gateErr.textContent = 'Сесію скинуто, увійдіть знову.'; }
